@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>〇〇タイピング</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="supabase.js"></script>
+</head>
+<body class="theme-light font-sans">
+  <div class="container">
+    <!-- 左上のハイスコア表示（タイトル画面のみ表示） -->
+    <div id="high-score-badge">🏆 ハイスコア: <strong id="high-score">0</strong> pt</div>
+
+    <h1>〇〇タイピング</h1>
+
+    <!-- 1. スタート画面 -->
+    <div id="start-screen">
+      <!-- 現在のプレイヤー名と装備称号のプレビュー -->
+      <div class="player-card">
+        <span id="display-player-name" class="player-name-text">ゲスト</span>
+        <span id="display-equipped-title" class="equipped-title-text rank-gray">タイピング見習い</span>
+      </div>
+
+      <p>制限時間は60秒！どれだけスコアを稼げるか挑戦しよう。</p>
+
+      <div class="button-group">
+        <button id="start-btn">スタート</button>
+        <div class="sub-btn-row">
+          <button id="ranking-btn" class="secondary-btn">👑 ランキング</button>
+          <button id="profile-btn" class="secondary-btn">👤 プロフィール</button>
+        </div>
+        <div class="sub-btn-row">
+          <button id="title-list-btn" class="secondary-btn">🏅 称号一覧</button>
+          <button id="skin-btn" class="secondary-btn">🎨 スキン</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- プロフィール設定ポップアップ -->
+    <div id="profile-modal" class="modal hidden">
+      <div class="modal-content">
+        <h2>👤 プロフィール設定</h2>
+        <div class="settings-box">
+          <div class="setting-item-col">
+            <label for="player-name-input">プレイヤー名（12文字まで）:</label>
+            <input type="text" id="player-name-input" maxlength="12" placeholder="名前を入力...">
+          </div>
+
+          <div class="setting-item-col">
+            <label for="equipped-title-select">ランキングに表示する称号:</label>
+            <select id="equipped-title-select">
+              <!-- 獲得済みの称号がJSで自動追加されます -->
+            </select>
+          </div>
+        </div>
+        <button id="save-profile-btn">保存して閉じる</button>
+      </div>
+    </div>
+
+    <!-- ランキングポップアップ -->
+    <div id="ranking-modal" class="modal hidden">
+      <div class="modal-content modal-wide">
+        <h2>👑 オンラインランキング（TOP 20）</h2>
+        <p id="ranking-status" class="modal-sub">読み込み中...</p>
+        <div id="ranking-list" class="ranking-list">
+          <!-- Supabaseから取得したランキングがここに並びます -->
+        </div>
+        <button id="close-ranking-btn">閉じる</button>
+      </div>
+    </div>
+
+    <!-- 称号一覧ポップアップ -->
+    <div id="titles-modal" class="modal hidden">
+      <div class="modal-content modal-wide">
+        <h2>🏅 獲得した称号一覧</h2>
+        <p class="modal-sub">解放済み: <strong id="unlocked-count">0</strong> / <span id="total-titles-count">12</span></p>
+        <div id="titles-grid" class="titles-grid"></div>
+        <button id="close-titles-btn">閉じる</button>
+      </div>
+    </div>
+
+    <!-- スキン設定ポップアップ -->
+    <div id="skin-modal" class="modal hidden">
+      <div class="modal-content">
+        <h2>🎨 スキン設定</h2>
+        <div class="settings-box">
+          <div class="setting-item">
+            <label for="theme-select">背景テーマ:</label>
+            <select id="theme-select">
+              <option value="theme-light">シンプル（白）</option>
+              <option value="theme-dark">ダークモード（黒）</option>
+              <option value="theme-ocean">オーシャン（青）</option>
+              <option value="theme-sakura">サクラ（ピンク）</option>
+            </select>
+          </div>
+
+          <div class="setting-item">
+            <label for="font-select">フォント:</label>
+            <select id="font-select">
+              <option value="font-sans">標準ゴシック</option>
+              <option value="font-rounded">丸ゴシック（かわいい）</option>
+              <option value="font-serif">明朝体（和風・上品）</option>
+              <option value="font-mono">プログラマー風（等幅）</option>
+              <option value="font-dot">レトロゲーム風（ドット）</option>
+              <option value="font-hand">手書き風（ポップ）</option>
+              <option value="font-reggae">力強い筆文字風（カッコいい）</option>
+              <option value="font-kaisei">おしゃれデザイン明朝</option>
+            </select>
+          </div>
+        </div>
+        <button id="close-skin-btn">決定・閉じる</button>
+      </div>
+    </div>
+
+    <!-- 2. タイピング画面 -->
+    <div id="game-screen" class="hidden">
+      <div class="info">
+        <span>残り時間: <strong id="timer">60</strong>秒</span>
+        <span>スコア: <strong id="score">0</strong> pt</span>
+      </div>
+      
+      <div class="status-sub">
+        <span id="guide-text" class="guide">何かキーを押すとスタートします！</span>
+        <span id="combo-badge" class="combo-badge hidden">🔥 ノーミス継続！EXP ×2</span>
+      </div>
+      
+      <div class="game-main-area">
+        <div class="word-box">
+          <div id="japanese-word">準備中...</div>
+          <div id="romaji-word">
+            <span id="typed"></span><span id="miss-char"></span><span id="untyped"></span>
+          </div>
+        </div>
+
+        <div class="level-panel">
+          <div class="level-label">Lv.<strong id="level-num">1</strong></div>
+          <div class="exp-bar-bg">
+            <div id="exp-bar-fill" class="exp-bar-fill"></div>
+          </div>
+          <div class="score-mult">1打 = <strong id="mult-num">1</strong>pt</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. 結果画面 -->
+    <div id="result-screen" class="hidden">
+      <h2>結果発表</h2>
+      <p id="new-record-msg" class="new-record hidden">🎉 ハイスコア更新！ランキングに反映しました 🎉</p>
+      
+      <!-- 隠し称号を獲得したときだけ出現する特別枠 -->
+      <div id="secret-result-box" class="secret-result-box hidden">
+        <div class="secret-result-label">✨ SECRET TITLE UNLOCKED! ✨</div>
+        <div id="secret-result-list"></div>
+      </div>
+
+      <!-- 通常の獲得称号表示枠（毎回必ず表示） -->
+      <div class="result-title-box">
+        <div class="result-title-label">獲得称号 <span id="new-title-badge" class="new-title-badge hidden">NEW!</span></div>
+        <div id="result-title-name" class="result-title-name">タイピング見習い</div>
+      </div>
+
+      <p class="final-score">最終スコア: <strong id="final-score">0</strong> pt</p>
+      <p>到達レベル: <strong>Lv.<span id="final-level">1</span></strong> / ミス数: <span id="miss-count">0</span> 回</p>
+      
+      <div class="button-group">
+        <button id="retry-btn">もう一度遊ぶ</button>
+        <button id="title-btn" class="secondary-btn">タイトルに戻る</button>
+      </div>
+    </div>
+  </div>
+
+
+  <script src="script.js"></script>
+</body>
+</html>

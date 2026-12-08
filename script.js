@@ -1,0 +1,783 @@
+// ==========================================
+// ★ Supabase設定（あなたのプロジェクトの情報に書き換えてください）
+// ==========================================
+const SUPABASE_URL = 'https://" + "jjafwmgltnvggundmhvk" + ".supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpqYWZ3bWdsdG52Z2d1bmRtaHZrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MjM3MjMsImV4cCI6MjExMjI5OTcyM30.3guB5HFmrwf9yXdbjW9YP1bjG2anU8aFbwuVSFJNpcY';
+
+let supabaseClient = null;
+if (window.supabase && SUPABASE_URL.startsWith('http')) {
+  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+}
+
+// 問題リスト（jp: 表示用、kana: 読みがな・ひらがなで指定）
+const wordList = [
+  { jp: 'プログラミング', kana: 'ぷろぐらみんぐ' },
+  { jp: 'タイピングゲーム', kana: 'たいぴんぐげーむ' },
+  { jp: 'キーボード', kana: 'きーぼーど' },
+  { jp: 'ビジュアルスタジオコード', kana: 'びじゅあるすたじおこーど' },
+  { jp: 'インターネット', kana: 'いんたーねっと' },
+  { jp: 'アルゴリズム', kana: 'あるごりずむ' },
+  { jp: 'データベース', kana: 'でーたべーす' },
+  { jp: 'アプリケーション', kana: 'あぷりけーしょん' },
+  { jp: '寿司', kana: 'すし' },
+  { jp: '富士山', kana: 'ふじさん' },
+  { jp: '新幹線', kana: 'しんかんせん' },
+  { jp: 'しゃちほこ', kana: 'しゃちほこ' }
+];
+
+// --- 通常称号リスト（スコア条件） ---
+const titlesList = [
+  { id: 't1',  min: 0,     max: 100,       name: 'タイピング見習い',         rankClass: 'rank-gray',    reqText: '0 〜 100 pt' },
+  { id: 't2',  min: 101,    max: 300,       name: 'キーボード入門者',         rankClass: 'rank-green',   reqText: '101 〜 300 pt' },
+  { id: 't3',  min: 301,    max: 1000,      name: '初級タイピスト',         rankClass: 'rank-blue',    reqText: '301 〜 1,000 pt' },
+  { id: 't4',  min: 1001,   max: 2000,      name: '中級タイピスト',       rankClass: 'rank-indigo',  reqText: '1,001 〜 2,000 pt' },
+  { id: 't5',  min: 2001,   max: 2500,      name: '上級タイピスト',             rankClass: 'rank-purple',  reqText: '2,001 〜 2,500 pt' },
+  { id: 't6',  min: 2501,   max: 3000,      name: 'タイピングマスター',         rankClass: 'rank-orange',  reqText: '2,501 〜 3,000 pt' },
+  { id: 't7',  min: 3001,   max: 4000,     name: 'プロタイピスト',       rankClass: 'rank-red',     reqText: '3,001 〜 4,000 pt' },
+  { id: 't8',  min: 4001,  max: 5000,     name: '電光石火タイピングマスター', rankClass: 'rank-silver',  reqText: '4,001 〜 5,000 pt' },
+  { id: 't9',  min: 5001,  max: 6000,     name: '黄金の指を持つタイピスト',         rankClass: 'rank-gold',    reqText: '5,001 〜 6,000 pt' },
+  { id: 't10', min: 6001,  max: 6500,     name: '烈火のタイピングマスター',       rankClass: 'rank-burn',    reqText: '6,001 〜 6,500 pt' },
+  { id: 't11', min: 6501,  max: 7000,     name: '百熱のタイピングマスター',       rankClass: 'rank-Redburn',    reqText: '6,501 〜 7,000 pt' },
+  { id: 't12', min: 7001,  max: 8000,     name: '紫電のタイピングマスター',       rankClass: 'rank-Elcpurple',    reqText: '7,001 〜 8,000 pt' },
+  { id: 't13', min: 8001,  max: 9000,     name: '伝説のタイピング王',       rankClass: 'rank-legend',    reqText: '8,001 〜 9,000 pt' },
+  { id: 't14', min: 9001,  max: 10000,    name: '次元を超えし神速',         rankClass: 'rank-rainbow', reqText: '9,001 〜 10,000 pt' },
+  { id: 't15', min: 10001, max: Infinity, name: 'タイピングの創造神',       rankClass: 'rank-mythic',  reqText: '10,001 pt 〜' },
+];
+
+// --- 隠し称号リスト（未獲得時は一覧に非表示、獲得時のみ一番上に大きく表示） ---
+const secretTitlesList = [
+  {
+    id: 's_nomiss',
+    name: '真のタイピスト',
+    rankClass: 'rank-secret-cyber',
+    reqText: '【隠し条件】ミス0回 ＆ 10000文字以上入力してクリア',
+    check: (stats) => stats.miss === 0 && stats.correctKeys >= 15000
+  },
+  {
+    id: 's_lv20',
+    name: '限界突破の超越者',
+    rankClass: 'rank-secret-transcend',
+    reqText: '【隠し条件】到達レベル Lv.99 以上を達成',
+    check: (stats) => stats.level >= 99
+  },
+  {
+    id: 's_miss30',
+    name: '不屈のチャレンジャー',
+    rankClass: 'rank-secret-fire',
+    reqText: '【隠し条件】ミスを999回以上して最後まで完走',
+    check: (stats) => stats.miss >= 999
+  },
+  {
+    id: 's_zero',
+    name: '静寂の観察者',
+    rankClass: 'rank-secret-void',
+    reqText: '【隠し条件】1文字も打たずに60秒間を見守る',
+    check: (stats) => stats.score === 0 && stats.miss === 0
+  }
+];
+
+const allTitles = secretTitlesList.concat(titlesList);
+
+// ひらがな → 複数ローマ字パターンの対応辞書
+const kanaMap = {
+  'あ': ['a'], 'い': ['i'], 'う': ['u', 'wu'], 'え': ['e'], 'お': ['o'],
+  'か': ['ka', 'ca'], 'き': ['ki'], 'く': ['ku', 'cu', 'qu'], 'け': ['ke'], 'こ': ['ko', 'co'],
+  'さ': ['sa'], 'し': ['si', 'shi', 'ci'], 'す': ['su'], 'せ': ['se', 'ce'], 'そ': ['so'],
+  'た': ['ta'], 'ち': ['ti', 'chi'], 'つ': ['tu', 'tsu'], 'て': ['te'], 'と': ['to'],
+  'な': ['na'], 'に': ['ni'], 'ぬ': ['nu'], 'ね': ['ne'], 'の': ['no'],
+  'は': ['ha'], 'ひ': ['hi'], 'ふ': ['hu', 'fu'], 'へ': ['he'], 'ほ': ['ho'],
+  'ま': ['ma'], 'み': ['mi'], 'む': ['mu'], 'め': ['me'], 'も': ['mo'],
+  'や': ['ya'], 'ゆ': ['yu'], 'よ': ['yo'],
+  'ら': ['ra'], 'り': ['ri'], 'る': ['ru'], 'れ': ['re'], 'ろ': ['ro'],
+  'わ': ['wa'], 'を': ['wo'], 'ん': ['nn'],
+  'が': ['ga'], 'ぎ': ['gi'], 'ぐ': ['gu'], 'げ': ['ge'], 'ご': ['go'],
+  'ざ': ['za'], 'じ': ['zi', 'ji'], 'ず': ['zu'], 'ぜ': ['ze'], 'ぞ': ['zo'],
+  'だ': ['da'], 'ぢ': ['di'], 'づ': ['du'], 'で': ['de'], 'ど': ['do'],
+  'ば': ['ba'], 'び': ['bi'], 'ぶ': ['bu'], 'べ': ['be'], 'ぼ': ['bo'],
+  'ぱ': ['pa'], 'ぴ': ['pi'], 'ぷ': ['pu'], 'ぺ': ['pe'], 'ぽ': ['po'],
+  'きゃ': ['kya'], 'きゅ': ['kyu'], 'きょ': ['kyo'],
+  'しゃ': ['sya', 'sha'], 'しゅ': ['syu', 'shu'], 'しょ': ['syo', 'sho'],
+  'ちゃ': ['tya', 'cha', 'cya'], 'ちゅ': ['tyu', 'chu', 'cyu'], 'ちょ': ['tyo', 'cho', 'cyo'],
+  'にゃ': ['nya'], 'にゅ': ['nyu'], 'にょ': ['nyo'],
+  'ひゃ': ['hya'], 'ひゅ': ['hyu'], 'ひょ': ['hyo'],
+  'みゃ': ['mya'], 'みゅ': ['myu'], 'みょ': ['myo'],
+  'りゃ': ['rya'], 'りゅ': ['ryu'], 'りょ': ['ryo'],
+  'ぎゃ': ['gya'], 'ぎゅ': ['gyu'], 'ぎょ': ['gyo'],
+  'じゃ': ['zya', 'ja', 'jya'], 'じゅ': ['zyu', 'ju', 'jyu'], 'じょ': ['zyo', 'jo', 'jyo'],
+  'びゃ': ['bya'], 'びゅ': ['byu'], 'びょ': ['byo'],
+  'ぴゃ': ['pya'], 'ぴゅ': ['pyu'], 'ぴょ': ['pyo'],
+  'ふぁ': ['fa'], 'ふぃ': ['fi'], 'ふぇ': ['fe'], 'ふぉ': ['fo'],
+  'ー': ['-']
+};
+
+// --- 効果音（Web Audio API）の設定 ---
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+function playCorrectSound() {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+  gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + 0.05);
+}
+
+function playLevelUpSound() {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(1046.5, audioCtx.currentTime);
+  osc.frequency.setValueAtTime(1318.5, audioCtx.currentTime + 0.07);
+  gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.2);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + 0.2);
+}
+
+function playWrongSound() {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(140, audioCtx.currentTime);
+  gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + 0.15);
+}
+
+// HTML要素の取得
+const startScreen = document.getElementById('start-screen');
+const gameScreen = document.getElementById('game-screen');
+const resultScreen = document.getElementById('result-screen');
+
+const highScoreBadge = document.getElementById('high-score-badge');
+const highScoreEl = document.getElementById('high-score');
+const displayPlayerNameEl = document.getElementById('display-player-name');
+const displayEquippedTitleEl = document.getElementById('display-equipped-title');
+
+const profileModal = document.getElementById('profile-modal');
+const profileBtn = document.getElementById('profile-btn');
+const saveProfileBtn = document.getElementById('save-profile-btn');
+const playerNameInput = document.getElementById('player-name-input');
+const equippedTitleSelect = document.getElementById('equipped-title-select');
+
+const rankingModal = document.getElementById('ranking-modal');
+const rankingBtn = document.getElementById('ranking-btn');
+const closeRankingBtn = document.getElementById('close-ranking-btn');
+const rankingListEl = document.getElementById('ranking-list');
+const rankingStatusEl = document.getElementById('ranking-status');
+
+const titlesModal = document.getElementById('titles-modal');
+const titleListBtn = document.getElementById('title-list-btn');
+const closeTitlesBtn = document.getElementById('close-titles-btn');
+const titlesGrid = document.getElementById('titles-grid');
+const unlockedCountEl = document.getElementById('unlocked-count');
+const totalTitlesCountEl = document.getElementById('total-titles-count');
+
+const skinModal = document.getElementById('skin-modal');
+const skinBtn = document.getElementById('skin-btn');
+const closeSkinBtn = document.getElementById('close-skin-btn');
+const themeSelect = document.getElementById('theme-select');
+const fontSelect = document.getElementById('font-select');
+
+const startBtn = document.getElementById('start-btn');
+const retryBtn = document.getElementById('retry-btn');
+const titleBtn = document.getElementById('title-btn');
+
+const timerEl = document.getElementById('timer');
+const scoreEl = document.getElementById('score');
+const guideText = document.getElementById('guide-text');
+const comboBadge = document.getElementById('combo-badge');
+
+const jpWordEl = document.getElementById('japanese-word');
+const typedEl = document.getElementById('typed');
+const missCharEl = document.getElementById('miss-char');
+const untypedEl = document.getElementById('untyped');
+
+const levelNumEl = document.getElementById('level-num');
+const multNumEl = document.getElementById('mult-num');
+const expBarFillEl = document.getElementById('exp-bar-fill');
+
+const finalScoreEl = document.getElementById('final-score');
+const finalLevelEl = document.getElementById('final-level');
+const missCountEl = document.getElementById('miss-count');
+const newRecordMsg = document.getElementById('new-record-msg');
+
+const secretResultBox = document.getElementById('secret-result-box');
+const secretResultList = document.getElementById('secret-result-list');
+const resultTitleNameEl = document.getElementById('result-title-name');
+const newTitleBadgeEl = document.getElementById('new-title-badge');
+
+// --- プレイヤーIDと保存データの初期化 ---
+let playerId = localStorage.getItem('typingPlayerId');
+if (!playerId) {
+playerId = 'player_' + Math.random().toString(36).substring(2, 11) + Date.now();
+localStorage.setItem('typingPlayerId', playerId);
+}
+let playerName = localStorage.getItem('typingPlayerName') || 'ゲスト';
+let highScore = Number(localStorage.getItem('typingHighScore')) || 0;
+let currentTheme = localStorage.getItem('typingTheme') || 'theme-light';
+let currentFont = localStorage.getItem('typingFont') || 'font-sans';
+let unlockedTitles = JSON.parse(localStorage.getItem('typingUnlockedTitles')) || new Array();
+if (!unlockedTitles.includes('t1')) {
+unlockedTitles.push('t1');
+}
+let equippedTitleId = localStorage.getItem('typingEquippedTitleId') || 't1';
+highScoreEl.textContent = highScore.toLocaleString();
+themeSelect.value = currentTheme;
+fontSelect.value = currentFont;
+applyDesignSettings();
+updateProfileUI();
+function getEquippedTitleObj() {
+return allTitles.find(t => t.id === equippedTitleId) || titlesList.at(0);
+}
+function updateProfileUI() {
+displayPlayerNameEl.textContent = playerName;
+const titleObj = getEquippedTitleObj();
+displayEquippedTitleEl.textContent = titleObj.name;
+displayEquippedTitleEl.className = 'equipped-title-text ' + titleObj.rankClass;
+}
+// ==========================================
+// ★ Supabase ランキング送信＆取得処理（安全な記述）
+// ==========================================
+async function syncScoreToSupabase() {
+if (!supabaseClient) return;
+const titleObj = getEquippedTitleObj();
+const res = await supabaseClient
+.from('rankings')
+.upsert({
+player_id: playerId,
+player_name: playerName,
+high_score: highScore,
+title_name: titleObj.name,
+title_class: titleObj.rankClass,
+updated_at: new Date().toISOString()
+}, { onConflict: 'player_id' });
+if (res.error) {
+console.error('ランキング保存エラー:', res.error);
+}
+}
+async function fetchAndRenderRankings() {
+rankingListEl.innerHTML = '';
+if (!supabaseClient) {
+rankingStatusEl.textContent = '※ script.js に Supabase の URL とキーを設定するとランキングが動きます';
+return;
+}
+rankingStatusEl.textContent = 'ランキングを取得中...';
+const res = await supabaseClient
+.from('rankings')
+.select('*')
+.order('high_score', { ascending: false })
+.limit(20);
+if (res.error) {
+rankingStatusEl.textContent = 'エラー詳細: ' + res.error.message;
+console.error(res.error);
+return;
+}
+const data = res.data;
+if (!data || data.length === 0) {
+rankingStatusEl.textContent = 'まだ記録がありません。最初の1位を目指そう！';
+return;
+}
+rankingStatusEl.textContent = '上位20名のハイスコアランキング';
+data.forEach((row, index) => {
+const rankNum = index + 1;
+const item = document.createElement('div');
+item.className = 'ranking-row' + (row.player_id === playerId ? ' is-me' : '');
+const posDiv = document.createElement('div');
+let topClass = '';
+if (rankNum === 1) topClass = ' top-1';
+else if (rankNum === 2) topClass = ' top-2';
+else if (rankNum === 3) topClass = ' top-3';
+posDiv.className = 'rank-pos' + topClass;
+posDiv.textContent = rankNum + '位';
+const infoDiv = document.createElement('div');
+infoDiv.className = 'rank-player-info';
+const nameDiv = document.createElement('div');
+nameDiv.className = 'rank-player-name';
+nameDiv.textContent = row.player_name + (row.player_id === playerId ? ' (あなた)' : '');
+const titleDiv = document.createElement('div');
+titleDiv.className = 'rank-player-title ' + (row.title_class || 'rank-gray');
+titleDiv.textContent = row.title_name || 'タイピング見習い';
+infoDiv.appendChild(nameDiv);
+infoDiv.appendChild(titleDiv);
+const scoreDiv = document.createElement('div');
+scoreDiv.className = 'rank-player-score';
+scoreDiv.textContent = Number(row.high_score).toLocaleString() + ' pt';
+item.appendChild(posDiv);
+item.appendChild(infoDiv);
+item.appendChild(scoreDiv);
+rankingListEl.appendChild(item);
+});
+}
+// ==========================================
+// ★ プロフィール画面の開閉・保存処理
+// ==========================================
+profileBtn.addEventListener('click', () => {
+playerNameInput.value = playerName;
+equippedTitleSelect.innerHTML = '';
+const availableTitles = allTitles.filter(t => unlockedTitles.includes(t.id));
+availableTitles.forEach(t => {
+const opt = document.createElement('option');
+opt.value = t.id;
+opt.textContent = t.name;
+if (t.id === equippedTitleId) opt.selected = true;
+equippedTitleSelect.appendChild(opt);
+});
+profileModal.classList.remove('hidden');
+});
+saveProfileBtn.addEventListener('click', async () => {
+const inputVal = playerNameInput.value.trim();
+playerName = inputVal.length > 0 ? inputVal : 'ゲスト';
+equippedTitleId = equippedTitleSelect.value || 't1';
+localStorage.setItem('typingPlayerName', playerName);
+localStorage.setItem('typingEquippedTitleId', equippedTitleId);
+updateProfileUI();
+profileModal.classList.add('hidden');
+if (highScore > 0) {
+await syncScoreToSupabase();
+}
+});
+profileModal.addEventListener('click', (e) => {
+if (e.target === profileModal) profileModal.classList.add('hidden');
+});
+// ==========================================
+// ★ ランキング画面の開閉処理
+// ==========================================
+rankingBtn.addEventListener('click', () => {
+rankingModal.classList.remove('hidden');
+fetchAndRenderRankings();
+});
+closeRankingBtn.addEventListener('click', () => {
+rankingModal.classList.add('hidden');
+});
+rankingModal.addEventListener('click', (e) => {
+if (e.target === rankingModal) rankingModal.classList.add('hidden');
+});
+// ==========================================
+// ★ 称号一覧ポップアップの生成と開閉
+// ==========================================
+titleListBtn.addEventListener('click', () => {
+renderTitlesGrid();
+titlesModal.classList.remove('hidden');
+});
+closeTitlesBtn.addEventListener('click', () => {
+titlesModal.classList.add('hidden');
+});
+titlesModal.addEventListener('click', (e) => {
+if (e.target === titlesModal) titlesModal.classList.add('hidden');
+});
+function renderTitlesGrid() {
+titlesGrid.innerHTML = '';
+const unlockedSecrets = secretTitlesList.filter(item => unlockedTitles.includes(item.id));
+unlockedCountEl.textContent = unlockedTitles.length;
+totalTitlesCountEl.textContent = titlesList.length + unlockedSecrets.length;
+unlockedSecrets.forEach(item => {
+const card = document.createElement('div');
+card.className = 'title-card unlocked secret-card';
+const tag = document.createElement('div');
+tag.className = 'secret-tag';
+tag.textContent = '★ SECRET TITLE ★';
+const nameDiv = document.createElement('div');
+nameDiv.className = 'title-card-name ' + item.rankClass;
+nameDiv.textContent = item.name;
+const reqDiv = document.createElement('div');
+reqDiv.className = 'title-card-req';
+reqDiv.textContent = item.reqText;
+card.appendChild(tag);
+card.appendChild(nameDiv);
+card.appendChild(reqDiv);
+titlesGrid.appendChild(card);
+});
+titlesList.forEach(item => {
+const isUnlocked = unlockedTitles.includes(item.id);
+const card = document.createElement('div');
+card.className = 'title-card ' + (isUnlocked ? 'unlocked' : 'locked');
+const nameDiv = document.createElement('div');
+nameDiv.className = 'title-card-name ' + (isUnlocked ? item.rankClass : 'rank-gray');
+nameDiv.textContent = isUnlocked ? item.name : '？？？';
+const reqDiv = document.createElement('div');
+reqDiv.className = 'title-card-req';
+reqDiv.textContent = '条件: ' + item.reqText;
+card.appendChild(nameDiv);
+card.appendChild(reqDiv);
+titlesGrid.appendChild(card);
+});
+}
+function getTitleForScore(finalScore) {
+return titlesList.find(t => finalScore >= t.min && finalScore <= t.max) || titlesList.at(0);
+}
+// ==========================================
+// ★ スキン設定ポップアップの開閉処理
+// ==========================================
+skinBtn.addEventListener('click', () => {
+skinModal.classList.remove('hidden');
+});
+closeSkinBtn.addEventListener('click', () => {
+skinModal.classList.add('hidden');
+});
+skinModal.addEventListener('click', (e) => {
+if (e.target === skinModal) skinModal.classList.add('hidden');
+});
+themeSelect.addEventListener('change', (e) => {
+currentTheme = e.target.value;
+localStorage.setItem('typingTheme', currentTheme);
+applyDesignSettings();
+});
+fontSelect.addEventListener('change', (e) => {
+currentFont = e.target.value;
+localStorage.setItem('typingFont', currentFont);
+applyDesignSettings();
+});
+function applyDesignSettings() {
+document.body.className = currentTheme + ' ' + currentFont;
+}
+// ==========================================
+// ★ ゲーム進行・タイピング処理
+// ==========================================
+let timeLeft = 60;
+let score = 0;
+let correctKeyCount = 0;
+let missCount = 0;
+let isWaitingForFirstKey = false;
+let isPlaying = false;
+let timerId = null;
+let missTimerId = null;
+let level = 1;
+let currentExp = 0;
+let requiredExp = 10;
+let comboCount = 0;
+let expMultiplier = 1;
+let currentWord = {};
+let kanaChunks = new Array();
+let chunkIndex = 0;
+let currentInput = '';
+let typedRomaji = '';
+let allowExtraN = false;
+startBtn.addEventListener('click', prepareGame);
+retryBtn.addEventListener('click', prepareGame);
+titleBtn.addEventListener('click', returnToTitle);
+function returnToTitle() {
+clearInterval(timerId);
+clearTimeout(missTimerId);
+isPlaying = false;
+isWaitingForFirstKey = false;
+gameScreen.classList.add('hidden');
+resultScreen.classList.add('hidden');
+startScreen.classList.remove('hidden');
+highScoreBadge.classList.remove('hidden');
+updateProfileUI();
+}
+function resetLevelSystem() {
+level = 1;
+currentExp = 0;
+requiredExp = 10;
+comboCount = 0;
+expMultiplier = 1;
+updateLevelUI();
+}
+function updateLevelUI() {
+levelNumEl.textContent = level;
+multNumEl.textContent = level;
+const percentage = Math.min(100, (currentExp / requiredExp) * 100);
+expBarFillEl.style.height = percentage + '%';
+if (expMultiplier >= 2) {
+if (expMultiplier >= 1000000) {
+comboBadge.textContent = '🔥 ノーミス継続！倍率MAX!';
+} else {
+comboBadge.textContent = '🔥 ノーミス継続！EXP ×' + expMultiplier.toLocaleString();
+}
+comboBadge.classList.remove('hidden');
+expBarFillEl.classList.add('double-exp');
+} else {
+comboBadge.classList.add('hidden');
+expBarFillEl.classList.remove('double-exp');
+}
+}
+function getReqExpGrowthRate(currentLevel) {
+if (currentLevel < 5) {
+return 1.5;
+}
+const tier = Math.floor(currentLevel / 5);
+return Math.pow(2, tier + 1);
+}
+function handleCorrectKey() {
+correctKeyCount++;
+comboCount++;
+if (comboCount >= 10) {
+expMultiplier *= 2;
+} else {
+expMultiplier = 1;
+}
+score += level;
+scoreEl.textContent = score.toLocaleString();
+currentExp += expMultiplier;
+let leveledUp = false;
+while (currentExp >= requiredExp) {
+currentExp -= requiredExp;
+level++;
+const growthRate = getReqExpGrowthRate(level);
+requiredExp = Math.ceil(requiredExp * growthRate);
+leveledUp = true;
+}
+if (leveledUp) {
+playLevelUpSound();
+} else {
+playCorrectSound();
+}
+updateLevelUI();
+}
+function prepareGame() {
+startScreen.classList.add('hidden');
+resultScreen.classList.add('hidden');
+highScoreBadge.classList.add('hidden');
+skinModal.classList.add('hidden');
+titlesModal.classList.add('hidden');
+profileModal.classList.add('hidden');
+rankingModal.classList.add('hidden');
+gameScreen.classList.remove('hidden');
+timeLeft = 60;
+score = 0;
+correctKeyCount = 0;
+missCount = 0;
+timerEl.textContent = timeLeft;
+scoreEl.textContent = score;
+resetLevelSystem();
+isWaitingForFirstKey = true;
+isPlaying = false;
+guideText.classList.remove('hidden');
+guideText.textContent = '何かキーを押すとスタートします！';
+allowExtraN = false;
+clearMissEffect();
+setNextWord();
+}
+function parseKana(kana) {
+const chunks = new Array();
+let i = 0;
+while (i < kana.length) {
+if (kana.charAt(i) === 'っ') {
+if (i + 1 < kana.length) {
+const nextTwo = kana.slice(i + 1, i + 3);
+const nextOne = kana.charAt(i + 1);
+let nextPatterns = new Array();
+if (kanaMap[nextTwo]) {
+nextPatterns = kanaMap[nextTwo];
+} else if (kanaMap[nextOne]) {
+nextPatterns = kanaMap[nextOne];
+}
+if (nextPatterns.length > 0) {
+const sokuonPatterns = [...new Set(nextPatterns.map(p => p.charAt(0)))].filter(c => !'aiueon'.includes(c));
+sokuonPatterns.push('xtu', 'ltu');
+chunks.push(sokuonPatterns);
+i++;
+continue;
+}
+}
+chunks.push(['xtu', 'ltu']);
+i++;
+continue;
+}
+const twoChars = kana.slice(i, i + 2);
+if (kanaMap[twoChars]) {
+chunks.push(kanaMap[twoChars]);
+i += 2;
+continue;
+}
+const oneChar = kana.charAt(i);
+if (oneChar === 'ん') {
+if (i === kana.length - 1) {
+chunks.push(['nn']);
+i++;
+continue;
+}
+const nextTwo = kana.slice(i + 1, i + 3);
+const nextOne = kana.charAt(i + 1);
+const nextPatterns = kanaMap[nextTwo] || kanaMap[nextOne] || new Array();
+const needDoubleN = nextPatterns.some(p => 'aiueony'.includes(p.charAt(0)));
+chunks.push(needDoubleN ? ['nn'] : ['nn', 'n']);
+i++;
+continue;
+}
+if (kanaMap[oneChar]) {
+chunks.push(kanaMap[oneChar]);
+} else {
+chunks.push([oneChar]);
+}
+i++;
+}
+return chunks;
+}
+function setNextWord() {
+const randomIndex = Math.floor(Math.random() * wordList.length);
+currentWord = wordList.at(randomIndex);
+kanaChunks = parseKana(currentWord.kana);
+chunkIndex = 0;
+currentInput = '';
+typedRomaji = '';
+allowExtraN = false;
+clearMissEffect();
+updateWordDisplay();
+}
+function updateWordDisplay() {
+jpWordEl.textContent = currentWord.jp;
+typedEl.textContent = typedRomaji;
+if (chunkIndex >= kanaChunks.length) {
+missCharEl.textContent = '';
+untypedEl.textContent = '';
+return;
+}
+const currentPatterns = kanaChunks.at(chunkIndex);
+const matchedPattern = currentPatterns.find(p => p.startsWith(currentInput)) || currentPatterns.at(0);
+let remaining = matchedPattern.slice(currentInput.length);
+for (let i = chunkIndex + 1; i < kanaChunks.length; i++) {
+remaining += kanaChunks.at(i).at(0);
+}
+missCharEl.textContent = remaining.charAt(0);
+untypedEl.textContent = remaining.slice(1);
+}
+function triggerMissEffect() {
+clearTimeout(missTimerId);
+missCharEl.classList.remove('miss-error');
+void missCharEl.offsetWidth;
+missCharEl.classList.add('miss-error');
+missTimerId = setTimeout(() => {
+clearMissEffect();
+}, 1000);
+}
+function clearMissEffect() {
+clearTimeout(missTimerId);
+missCharEl.classList.remove('miss-error');
+}
+function isAnyModalOpen() {
+return !skinModal.classList.contains('hidden') ||
+!titlesModal.classList.contains('hidden') ||
+!profileModal.classList.contains('hidden') ||
+!rankingModal.classList.contains('hidden');
+}
+document.addEventListener('keydown', (e) => {
+if (isAnyModalOpen()) return;
+if (e.key.length !== 1) return;
+if (isWaitingForFirstKey) {
+isWaitingForFirstKey = false;
+isPlaying = true;
+guideText.classList.add('hidden');
+playCorrectSound();
+startTimer();
+return;
+}
+if (!isPlaying) return;
+const key = e.key.toLowerCase();
+if (allowExtraN && key === 'n' && currentInput === '') {
+allowExtraN = false;
+clearMissEffect();
+typedRomaji += 'n';
+handleCorrectKey();
+updateWordDisplay();
+return;
+}
+const nextInput = currentInput + key;
+const currentPatterns = kanaChunks.at(chunkIndex);
+const exactMatch = currentPatterns.find(p => p === nextInput);
+const prefixMatch = currentPatterns.find(p => p.startsWith(nextInput));
+if (prefixMatch) {
+allowExtraN = false;
+clearMissEffect();
+currentInput = nextInput;
+typedRomaji += key;
+handleCorrectKey();
+if (exactMatch) {
+if (exactMatch === 'n' && currentPatterns.includes('nn')) {
+allowExtraN = true;
+}
+chunkIndex++;
+currentInput = '';
+}
+updateWordDisplay();
+if (chunkIndex >= kanaChunks.length) {
+setNextWord();
+}
+} else {
+comboCount = 0;
+expMultiplier = 1;
+updateLevelUI();
+playWrongSound();
+triggerMissEffect();
+missCount++;
+}
+});
+function startTimer() {
+timerId = setInterval(() => {
+timeLeft--;
+timerEl.textContent = timeLeft;
+if (timeLeft <= 0) {
+endGame();
+}
+}, 1000);
+}
+async function endGame() {
+clearInterval(timerId);
+clearMissEffect();
+isPlaying = false;
+gameScreen.classList.add('hidden');
+resultScreen.classList.remove('hidden');
+finalScoreEl.textContent = score.toLocaleString();
+finalLevelEl.textContent = level;
+missCountEl.textContent = missCount;
+let isUnlockedUpdated = false;
+const playStats = {
+score: score,
+level: level,
+miss: missCount,
+correctKeys: correctKeyCount
+};
+const earnedSecrets = secretTitlesList.filter(s => s.check(playStats));
+if (earnedSecrets.length > 0) {
+secretResultList.innerHTML = '';
+earnedSecrets.forEach(sec => {
+const div = document.createElement('div');
+div.className = 'secret-result-item ' + sec.rankClass;
+div.textContent = sec.name;
+secretResultList.appendChild(div);
+if (!unlockedTitles.includes(sec.id)) {
+unlockedTitles.push(sec.id);
+isUnlockedUpdated = true;
+}
+});
+secretResultBox.classList.remove('hidden');
+} else {
+secretResultBox.classList.add('hidden');
+}
+const earnedTitle = getTitleForScore(score);
+resultTitleNameEl.textContent = earnedTitle.name;
+resultTitleNameEl.className = 'result-title-name ' + earnedTitle.rankClass;
+if (!unlockedTitles.includes(earnedTitle.id)) {
+unlockedTitles.push(earnedTitle.id);
+isUnlockedUpdated = true;
+newTitleBadgeEl.classList.remove('hidden');
+} else {
+newTitleBadgeEl.classList.add('hidden');
+}
+if (isUnlockedUpdated) {
+localStorage.setItem('typingUnlockedTitles', JSON.stringify(unlockedTitles));
+}
+if (score > highScore) {
+highScore = score;
+localStorage.setItem('typingHighScore', highScore);
+highScoreEl.textContent = highScore.toLocaleString();
+newRecordMsg.classList.remove('hidden');
+await syncScoreToSupabase();
+} else {
+newRecordMsg.classList.add('hidden');
+}
+}
