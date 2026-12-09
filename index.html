@@ -16,7 +16,6 @@
 
     <!-- 1. スタート画面 -->
     <div id="start-screen">
-      <!-- 現在のプレイヤー名と装備称号のプレビュー -->
       <div class="player-card">
         <span id="display-player-name" class="player-name-text">ゲスト</span>
         <span id="display-equipped-title" class="equipped-title-text rank-gray">タイピング見習い</span>
@@ -37,82 +36,6 @@
       </div>
     </div>
 
-    <!-- プロフィール設定ポップアップ -->
-    <div id="profile-modal" class="modal hidden">
-      <div class="modal-content">
-        <h2>👤 プロフィール設定</h2>
-        <div class="settings-box">
-          <div class="setting-item-col">
-            <label for="player-name-input">プレイヤー名（12文字まで）:</label>
-            <input type="text" id="player-name-input" maxlength="12" placeholder="名前を入力...">
-          </div>
-
-          <div class="setting-item-col">
-            <label for="equipped-title-select">ランキングに表示する称号:</label>
-            <select id="equipped-title-select">
-              <!-- 獲得済みの称号がJSで自動追加されます -->
-            </select>
-          </div>
-        </div>
-        <button id="save-profile-btn">保存して閉じる</button>
-      </div>
-    </div>
-
-    <!-- ランキングポップアップ -->
-    <div id="ranking-modal" class="modal hidden">
-      <div class="modal-content modal-wide">
-        <h2>👑 オンラインランキング（TOP 20）</h2>
-        <p id="ranking-status" class="modal-sub">読み込み中...</p>
-        <div id="ranking-list" class="ranking-list">
-          <!-- Supabaseから取得したランキングがここに並びます -->
-        </div>
-        <button id="close-ranking-btn">閉じる</button>
-      </div>
-    </div>
-
-    <!-- 称号一覧ポップアップ -->
-    <div id="titles-modal" class="modal hidden">
-      <div class="modal-content modal-wide">
-        <h2>🏅 獲得した称号一覧</h2>
-        <p class="modal-sub">解放済み: <strong id="unlocked-count">0</strong> / <span id="total-titles-count">12</span></p>
-        <div id="titles-grid" class="titles-grid"></div>
-        <button id="close-titles-btn">閉じる</button>
-      </div>
-    </div>
-
-    <!-- スキン設定ポップアップ -->
-    <div id="skin-modal" class="modal hidden">
-      <div class="modal-content">
-        <h2>🎨 スキン設定</h2>
-        <div class="settings-box">
-          <div class="setting-item">
-            <label for="theme-select">背景テーマ:</label>
-            <select id="theme-select">
-              <option value="theme-light">シンプル（白）</option>
-              <option value="theme-dark">ダークモード（黒）</option>
-              <option value="theme-ocean">オーシャン（青）</option>
-              <option value="theme-sakura">サクラ（ピンク）</option>
-            </select>
-          </div>
-
-          <div class="setting-item">
-            <label for="font-select">フォント:</label>
-            <select id="font-select">
-              <option value="font-sans">標準ゴシック</option>
-              <option value="font-rounded">丸ゴシック（かわいい）</option>
-              <option value="font-serif">明朝体（和風・上品）</option>
-              <option value="font-mono">プログラマー風（等幅）</option>
-              <option value="font-dot">レトロゲーム風（ドット）</option>
-              <option value="font-hand">手書き風（ポップ）</option>
-              <option value="font-reggae">力強い筆文字風（カッコいい）</option>
-              <option value="font-kaisei">おしゃれデザイン明朝</option>
-            </select>
-          </div>
-        </div>
-        <button id="close-skin-btn">決定・閉じる</button>
-      </div>
-    </div>
-
     <!-- 2. タイピング画面 -->
     <div id="game-screen" class="hidden">
       <div class="info">
@@ -122,7 +45,7 @@
       
       <div class="status-sub">
         <span id="guide-text" class="guide">何かキーを押すとスタートします！</span>
-        <span id="combo-badge" class="combo-badge hidden">🔥 ノーミス継続！EXP ×2</span>
+        <span id="combo-badge" class="combo-badge hidden">🔥 ノーミス継続！EXP +2</span>
       </div>
       
       <div class="game-main-area">
@@ -138,23 +61,22 @@
           <div class="exp-bar-bg">
             <div id="exp-bar-fill" class="exp-bar-fill"></div>
           </div>
+          <div class="exp-text"><span id="exp-num">0</span>/100</div>
           <div class="score-mult">1打 = <strong id="mult-num">1</strong>pt</div>
         </div>
       </div>
     </div>
 
-    <!-- 3. 結果画面 -->
+    <!-- 3. 結果画面（必ず .container の内側に入れる） -->
     <div id="result-screen" class="hidden">
       <h2>結果発表</h2>
       <p id="new-record-msg" class="new-record hidden">🎉 ハイスコア更新！ランキングに反映しました 🎉</p>
       
-      <!-- 隠し称号を獲得したときだけ出現する特別枠 -->
       <div id="secret-result-box" class="secret-result-box hidden">
         <div class="secret-result-label">✨ SECRET TITLE UNLOCKED! ✨</div>
         <div id="secret-result-list"></div>
       </div>
 
-      <!-- 通常の獲得称号表示枠（毎回必ず表示） -->
       <div class="result-title-box">
         <div class="result-title-label">獲得称号 <span id="new-title-badge" class="new-title-badge hidden">NEW!</span></div>
         <div id="result-title-name" class="result-title-name">タイピング見習い</div>
@@ -168,8 +90,76 @@
         <button id="title-btn" class="secondary-btn">タイトルに戻る</button>
       </div>
     </div>
+  </div> <!-- ← .container の閉じタグは一番最後！ -->
+
+  <!-- ポップアップ類（.container の外側に配置） -->
+  <div id="profile-modal" class="modal hidden">
+    <div class="modal-content">
+      <h2>👤 プロフィール設定</h2>
+      <div class="settings-box">
+        <div class="setting-item-col">
+          <label for="player-name-input">プレイヤー名（12文字まで）:</label>
+          <input type="text" id="player-name-input" maxlength="12" placeholder="名前を入力...">
+        </div>
+
+        <div class="setting-item-col">
+          <label for="equipped-title-select">ランキングに表示する称号:</label>
+          <select id="equipped-title-select"></select>
+        </div>
+      </div>
+      <button id="save-profile-btn">保存して閉じる</button>
+    </div>
   </div>
 
+  <div id="ranking-modal" class="modal hidden">
+    <div class="modal-content modal-wide">
+      <h2>👑 オンラインランキング（TOP 20）</h2>
+      <p id="ranking-status" class="modal-sub">読み込み中...</p>
+      <div id="ranking-list" class="ranking-list"></div>
+      <button id="close-ranking-btn">閉じる</button>
+    </div>
+  </div>
+
+  <div id="titles-modal" class="modal hidden">
+    <div class="modal-content modal-wide">
+      <h2>🏅 獲得した称号一覧</h2>
+      <p class="modal-sub">解放済み: <strong id="unlocked-count">0</strong> / <span id="total-titles-count">12</span></p>
+      <div id="titles-grid" class="titles-grid"></div>
+      <button id="close-titles-btn">閉じる</button>
+    </div>
+  </div>
+
+  <div id="skin-modal" class="modal hidden">
+    <div class="modal-content">
+      <h2>🎨 スキン設定</h2>
+      <div class="settings-box">
+        <div class="setting-item">
+          <label for="theme-select">背景テーマ:</label>
+          <select id="theme-select">
+            <option value="theme-light">シンプル（白）</option>
+            <option value="theme-dark">ダークモード（黒）</option>
+            <option value="theme-ocean">オーシャン（青）</option>
+            <option value="theme-sakura">サクラ（ピンク）</option>
+          </select>
+        </div>
+
+        <div class="setting-item">
+          <label for="font-select">フォント:</label>
+          <select id="font-select">
+            <option value="font-sans">標準ゴシック</option>
+            <option value="font-rounded">丸ゴシック（かわいい）</option>
+            <option value="font-serif">明朝体（和風・上品）</option>
+            <option value="font-mono">プログラマー風（等幅）</option>
+            <option value="font-dot">レトロゲーム風（ドット）</option>
+            <option value="font-hand">手書き風（ポップ）</option>
+            <option value="font-reggae">力強い筆文字風（カッコいい）</option>
+            <option value="font-kaisei">おしゃれデザイン明朝</option>
+          </select>
+        </div>
+      </div>
+      <button id="close-skin-btn">決定・閉じる</button>
+    </div>
+  </div>
 
   <script src="script.js"></script>
 </body>

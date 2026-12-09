@@ -480,6 +480,40 @@ select {
   -webkit-text-fill-color: transparent;
   animation: shineFlow 2.5s linear infinite;
   filter: drop-shadow(0 0 3px rgba(255, 215, 0, 0.4));
+} 
+
+.rank-burn {
+  background: linear-gradient(90deg, #ff0000, #ff1e006d, #ff0000, #ff1e006d);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shineFlow 2.5s linear infinite;
+  filter: drop-shadow(0 0 3px rgba(255, 0, 0, 0.113));
+}
+
+.rank-Redburn {
+  background: linear-gradient(
+    90deg,
+    #ff2400, #ff6600, #ff3c00c3, #e81d1dcc,
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shineFlow 2s linear infinite;
+}
+
+.rank-Elcpurple {
+  background: linear-gradient(
+    90deg,
+    #9900ff, #ffff00, #9900ff, #ffff00,
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shineFlow 1s linear infinite;
 }
 
 .rank-rainbow {
@@ -597,23 +631,26 @@ align-items: stretch;
 gap: 15px;
 }
 .word-box {
-flex: 1;
-background-color: var(--box-bg);
-padding: 30px 20px;
-border-radius: 8px;
-display: flex;
-flex-direction: column;
-justify-content: center;
+  flex: 1;
+  min-width: 0; /* ★これが最重要！長い文字でも横幅を突き破らなくなります */
+  background-color: var(--box-bg);
+  padding: 25px 18px;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
+
 .level-panel {
-width: 75px;
-background-color: var(--box-bg);
-border-radius: 8px;
-padding: 10px 6px;
-display: flex;
-flex-direction: column;
-align-items: center;
-justify-content: space-between;
+  width: 78px;
+  flex-shrink: 0; /* ★レベルバーが押し潰されないように固定 */
+  background-color: var(--box-bg);
+  border-radius: 8px;
+  padding: 10px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
 }
 .level-label {
 font-size: 0.95rem;
@@ -649,9 +686,12 @@ font-weight: bold;
 margin-bottom: 10px;
 }
 #romaji-word {
-font-size: 2rem;
-letter-spacing: 2px;
-font-family: 'Roboto Mono', monospace;
+  font-size: 1.65rem;
+  letter-spacing: 1.5px;
+  font-family: 'Roboto Mono', monospace;
+  overflow-wrap: anywhere; /* ★枠の端まで来たら自動で次の行へ折り返す */
+  word-break: break-all;
+  line-height: 1.4;
 }
 #typed {
 color: #2ecc71;
