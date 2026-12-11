@@ -17,9 +17,13 @@
     <!-- 1. スタート画面 -->
     <div id="start-screen">
       <div class="player-card">
-        <span id="display-player-name" class="player-name-text">ゲスト</span>
+        <div class="player-name-row">
+          <span id="display-player-name" class="player-name-text">ゲスト</span>
+          <span id="display-player-tag" class="player-tag hidden"></span>
+        </div>
         <span id="display-equipped-title" class="equipped-title-text rank-gray">タイピング見習い</span>
       </div>
+
 
       <p>制限時間は60秒！どれだけスコアを稼げるか挑戦しよう。</p>
 
@@ -99,13 +103,29 @@
   </div> <!-- ← .container の閉じタグは一番最後！ -->
 
   <!-- ポップアップ類（.container の外側に配置） -->
-  <div id="profile-modal" class="modal hidden">
+   <div id="profile-modal" class="modal hidden">
     <div class="modal-content">
       <h2>👤 プロフィール設定</h2>
       <div class="settings-box">
         <div class="setting-item-col">
           <label for="player-name-input">プレイヤー名（12文字まで）:</label>
           <input type="text" id="player-name-input" maxlength="12" placeholder="名前を入力...">
+        </div>
+
+        <div class="setting-item-col">
+          <label for="player-tag-select">タグ（名前の横に表示）:</label>
+          <select id="player-tag-select">
+            <option value="">表示しない（初期状態）</option>
+            <option value="初心者">[初心者]</option>
+            <option value="エンジョイ勢">[エンジョイ勢]</option>
+            <option value="ガチ勢">[ガチ勢]</option>
+            <option value="ノーミス狙い">[ノーミス狙い]</option>
+            <option value="寿司打勢">[寿司打勢]</option>
+            <option value="プログラマー">[プログラマー]</option>
+            <option value="学生">[学生]</option>
+            <option value="社会人">[社会人]</option>
+            <option value="夜更かし勢">[夜更かし勢]</option>
+          </select>
         </div>
 
         <div class="setting-item-col">
@@ -116,6 +136,7 @@
       <button id="save-profile-btn">保存して閉じる</button>
     </div>
   </div>
+
 
   <div id="ranking-modal" class="modal hidden">
     <div class="modal-content modal-wide">
@@ -166,6 +187,21 @@
       <button id="close-skin-btn">決定・閉じる</button>
     </div>
   </div>
+
+  <!-- ★ 管理者用パネル（隠しショートカットで開く） -->
+  <div id="admin-panel" class="modal hidden">
+    <div class="modal-content modal-wide">
+      <h2>🛡️ 管理者用パネル（ランキング管理）</h2>
+      <p id="admin-status" class="modal-sub">チート・不正スコアの非表示切り替えができます</p>
+      <div id="admin-ranking-list" class="ranking-list">
+        <!-- 管理者用のランキング一覧がここに表示されます -->
+      </div>
+      <button id="close-admin-btn" type="button">閉じる</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
 
   <script src="script.js"></script>
 </body>

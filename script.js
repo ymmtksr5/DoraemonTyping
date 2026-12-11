@@ -74,20 +74,20 @@ const wordListsByLevel = {
 // --- 通常称号リスト（スコア条件） ---
 const titlesList = [
   { id: 't1',  min: 0,     max: 100,       name: 'タイピング見習い',         rankClass: 'rank-gray',    reqText: '0 〜 100 pt' },
-  { id: 't2',  min: 101,    max: 300,       name: 'キーボード入門者',         rankClass: 'rank-green',   reqText: '101 〜 300 pt' },
-  { id: 't3',  min: 301,    max: 1000,      name: '初級タイピスト',         rankClass: 'rank-blue',    reqText: '301 〜 1,000 pt' },
-  { id: 't4',  min: 1001,   max: 2000,      name: '中級タイピスト',       rankClass: 'rank-indigo',  reqText: '1,001 〜 2,000 pt' },
-  { id: 't5',  min: 2001,   max: 2500,      name: '上級タイピスト',             rankClass: 'rank-purple',  reqText: '2,001 〜 2,500 pt' },
-  { id: 't6',  min: 2501,   max: 3000,      name: 'タイピングマスター',         rankClass: 'rank-orange',  reqText: '2,501 〜 3,000 pt' },
-  { id: 't7',  min: 3001,   max: 4000,     name: 'プロタイピスト',       rankClass: 'rank-red',     reqText: '3,001 〜 4,000 pt' },
-  { id: 't8',  min: 4001,  max: 5000,     name: '電光石火タイピングマスター', rankClass: 'rank-silver',  reqText: '4,001 〜 5,000 pt' },
-  { id: 't9',  min: 5001,  max: 6000,     name: '黄金の指を持つタイピスト',         rankClass: 'rank-gold',    reqText: '5,001 〜 6,000 pt' },
-  { id: 't10', min: 6001,  max: 6500,     name: '烈火のタイピングマスター',       rankClass: 'rank-burn',    reqText: '6,001 〜 6,500 pt' },
-  { id: 't11', min: 6501,  max: 7000,     name: '百熱のタイピングマスター',       rankClass: 'rank-Redburn',    reqText: '6,501 〜 7,000 pt' },
-  { id: 't12', min: 7001,  max: 8000,     name: '紫電のタイピングマスター',       rankClass: 'rank-Elcpurple',    reqText: '7,001 〜 8,000 pt' },
-  { id: 't13', min: 8001,  max: 9000,     name: '伝説のタイピング王',       rankClass: 'rank-legend',    reqText: '8,001 〜 9,000 pt' },
-  { id: 't14', min: 9001,  max: 10000,    name: '次元を超えし神速',         rankClass: 'rank-rainbow', reqText: '9,001 〜 10,000 pt' },
-  { id: 't15', min: 10001, max: Infinity, name: 'タイピングの創造神',       rankClass: 'rank-mythic',  reqText: '10,001 pt 〜' },
+  { id: 't2',  min: 101,    max: 1000,       name: 'キーボード入門者',         rankClass: 'rank-green',   reqText: '101 〜 1,000 pt' },
+  { id: 't3',  min: 1001,    max: 2000,      name: '初級タイピスト',         rankClass: 'rank-blue',    reqText: '1,001 〜 2,000 pt' },
+  { id: 't4',  min: 2001,   max: 4000,      name: '中級タイピスト',       rankClass: 'rank-indigo',  reqText: '2,001 〜 4,000 pt' },
+  { id: 't5',  min: 4001,   max: 6000,      name: '上級タイピスト',             rankClass: 'rank-purple',  reqText: '4,001 〜 6,000 pt' },
+  { id: 't6',  min: 6001,   max: 8000,      name: 'タイピングマスター',         rankClass: 'rank-orange',  reqText: '6,001 〜 8,000 pt' },
+  { id: 't7',  min: 8001,   max: 10000,     name: 'プロタイピスト',       rankClass: 'rank-red',     reqText: '8,001 〜 10,000 pt' },
+  { id: 't8',  min: 10001,  max: 12000,     name: '電光石火タイピングマスター', rankClass: 'rank-silver',  reqText: '10,001 〜 12,000 pt' },
+  { id: 't9',  min: 12001,  max: 14000,     name: '黄金の指を持つタイピスト',         rankClass: 'rank-gold',    reqText: '12,001 〜 14,000 pt' },
+  { id: 't10', min: 14001,  max: 16000,     name: '烈火のタイピングマスター',       rankClass: 'rank-burn',    reqText: '14,001 〜 16,000 pt' },
+  { id: 't11', min: 16001,  max: 18000,     name: '百熱のタイピングマスター',       rankClass: 'rank-Redburn',    reqText: '16,001 〜 18,000 pt' },
+  { id: 't12', min: 18001,  max: 20000,     name: '紫電のタイピングマスター',       rankClass: 'rank-Elcpurple',    reqText: '18,001 〜 20,000 pt' },
+  { id: 't13', min: 20001,  max: 25000,     name: '伝説のタイピング王',       rankClass: 'rank-legend',    reqText: '20,001 〜 25,000 pt' },
+  { id: 't14', min: 25001,  max: 30000,    name: '次元を超えし神速',         rankClass: 'rank-rainbow', reqText: '25,001 〜 30,000 pt' },
+  { id: 't15', min: 30001, max: Infinity, name: 'タイピングの創造神',       rankClass: 'rank-mythic',  reqText: '30,001 pt 〜' },
 ];
 
 // --- 隠し称号リスト（未獲得時は一覧に非表示、獲得時のみ一番上に大きく表示） ---
@@ -210,12 +210,14 @@ const resultScreen = document.getElementById('result-screen');
 const highScoreBadge = document.getElementById('high-score-badge');
 const highScoreEl = document.getElementById('high-score');
 const displayPlayerNameEl = document.getElementById('display-player-name');
+const displayPlayerTagEl = document.getElementById('display-player-tag');
 const displayEquippedTitleEl = document.getElementById('display-equipped-title');
 
 const profileModal = document.getElementById('profile-modal');
 const profileBtn = document.getElementById('profile-btn');
 const saveProfileBtn = document.getElementById('save-profile-btn');
 const playerNameInput = document.getElementById('player-name-input');
+const playerTagSelect = document.getElementById('player-tag-select');
 const equippedTitleSelect = document.getElementById('equipped-title-select');
 
 const rankingModal = document.getElementById('ranking-modal');
@@ -271,7 +273,9 @@ playerId = 'player_' + Math.random().toString(36).substring(2, 11) + Date.now();
 localStorage.setItem('typingPlayerId', playerId);
 }
 let playerName = localStorage.getItem('typingPlayerName') || 'ゲスト';
+let playerTag = localStorage.getItem('typingPlayerTag') || ''; // 初期状態は空文字（非表示）
 let highScore = Number(localStorage.getItem('typingHighScore')) || 0;
+
 let currentTheme = localStorage.getItem('typingTheme') || 'theme-light';
 let currentFont = localStorage.getItem('typingFont') || 'font-sans';
 let unlockedTitles = JSON.parse(localStorage.getItem('typingUnlockedTitles')) || new Array();
@@ -288,11 +292,22 @@ function getEquippedTitleObj() {
 return allTitles.find(t => t.id === equippedTitleId) || titlesList.at(0);
 }
 function updateProfileUI() {
-displayPlayerNameEl.textContent = playerName;
-const titleObj = getEquippedTitleObj();
-displayEquippedTitleEl.textContent = titleObj.name;
-displayEquippedTitleEl.className = 'equipped-title-text ' + titleObj.rankClass;
+  displayPlayerNameEl.textContent = playerName;
+
+  // タグが設定されているときだけ [タグ名] を表示、初期状態（空）なら隠す
+  if (playerTag && displayPlayerTagEl) {
+    displayPlayerTagEl.textContent = '[' + playerTag + ']';
+    displayPlayerTagEl.classList.remove('hidden');
+  } else if (displayPlayerTagEl) {
+    displayPlayerTagEl.textContent = '';
+    displayPlayerTagEl.classList.add('hidden');
+  }
+
+  const titleObj = getEquippedTitleObj();
+  displayEquippedTitleEl.textContent = titleObj.name;
+  displayEquippedTitleEl.className = 'equipped-title-text ' + titleObj.rankClass;
 }
+
 // ==========================================
 // ★ Supabase ランキング送信＆取得処理
 // ==========================================
@@ -309,11 +324,12 @@ if (checkRes.error) {
   }
 
   let saveRes;
-  if (checkRes.data && checkRes.data.length > 0) {
+   if (checkRes.data && checkRes.data.length > 0) {
     saveRes = await supabaseClient
       .from('rankings')
       .update({
         player_name: playerName,
+        player_tag: playerTag,
         high_score: highScore,
         title_name: titleObj.name,
         title_class: titleObj.rankClass,
@@ -326,12 +342,14 @@ if (checkRes.error) {
       .insert({
         player_id: playerId,
         player_name: playerName,
+        player_tag: playerTag,
         high_score: highScore,
         title_name: titleObj.name,
         title_class: titleObj.rankClass,
         updated_at: new Date().toISOString()
       });
   }
+
 
   if (saveRes.error) {
     alert('ランキング登録エラー: ' + saveRes.error.message);
@@ -351,6 +369,7 @@ async function fetchAndRenderRankings() {
   const res = await supabaseClient
     .from('rankings')
     .select('*')
+    .eq('is_hidden', false) // ← この1行を追加（非表示にされた人を一般ランキングから隠す）
     .order('high_score', { ascending: false })
     .limit(20);
 
@@ -385,16 +404,29 @@ async function fetchAndRenderRankings() {
     const infoDiv = document.createElement('div');
     infoDiv.className = 'rank-player-info';
 
-    const nameDiv = document.createElement('div');
+    const nameRow = document.createElement('div');
+    nameRow.className = 'rank-name-row';
+
+    const nameDiv = document.createElement('span');
     nameDiv.className = 'rank-player-name';
     nameDiv.textContent = row.player_name + (row.player_id === playerId ? ' (あなた)' : '');
+    nameRow.appendChild(nameDiv);
+
+    // タグが設定されている場合のみ名前の右に小さく表示
+    if (row.player_tag) {
+      const tagSpan = document.createElement('span');
+      tagSpan.className = 'player-tag';
+      tagSpan.textContent = '[' + row.player_tag + ']';
+      nameRow.appendChild(tagSpan);
+    }
 
     const titleDiv = document.createElement('div');
     titleDiv.className = 'rank-player-title ' + (row.title_class || 'rank-gray');
     titleDiv.textContent = row.title_name || 'タイピング見習い';
 
-    infoDiv.appendChild(nameDiv);
+    infoDiv.appendChild(nameRow);
     infoDiv.appendChild(titleDiv);
+
 
     const scoreDiv = document.createElement('div');
     scoreDiv.className = 'rank-player-score';
@@ -408,10 +440,122 @@ async function fetchAndRenderRankings() {
 }
 
 // ==========================================
+// ★ 管理者用パネル（admin-panel）の処理
+// ==========================================
+const adminPanel = document.getElementById('admin-panel');
+const adminStatusEl = document.getElementById('admin-status');
+const adminRankingListEl = document.getElementById('admin-ranking-list');
+const closeAdminBtn = document.getElementById('close-admin-btn');
+
+if (closeAdminBtn) {
+  closeAdminBtn.addEventListener('click', () => {
+    adminPanel.classList.add('hidden');
+  });
+}
+
+if (adminPanel) {
+  adminPanel.addEventListener('click', (e) => {
+    if (e.target === adminPanel) adminPanel.classList.add('hidden');
+  });
+}
+
+// 管理者パネルを開いて上位20人（非表示含む）を表示
+async function openAdminPanel() {
+  adminPanel.classList.remove('hidden');
+  await fetchAndRenderAdminRankings();
+}
+
+async function fetchAndRenderAdminRankings() {
+  adminRankingListEl.innerHTML = '';
+  if (!supabaseClient) {
+    adminStatusEl.textContent = 'Supabaseが未接続です';
+    return;
+  }
+
+  adminStatusEl.textContent = '全データ取得中...';
+
+  const res = await supabaseClient
+    .from('rankings')
+    .select('*')
+    .order('high_score', { ascending: false })
+    .limit(20);
+
+  if (res.error) {
+    adminStatusEl.textContent = 'エラー: ' + res.error.message;
+    return;
+  }
+
+  const data = res.data || [];
+  adminStatusEl.textContent = '上位20名のスコア管理（非表示にした記録は通常ランキングから消えます）';
+
+  data.forEach((row, index) => {
+    const item = document.createElement('div');
+    item.className = 'ranking-row' + (row.is_hidden ? ' is-hidden-user' : '');
+
+    const posDiv = document.createElement('div');
+    posDiv.className = 'rank-pos';
+    posDiv.textContent = (index + 1) + '位';
+
+    const infoDiv = document.createElement('div');
+    infoDiv.className = 'rank-player-info';
+
+    const nameDiv = document.createElement('div');
+    nameDiv.className = 'rank-player-name';
+    nameDiv.textContent = row.player_name + (row.is_hidden ? ' 【非表示中】' : '');
+
+    const titleDiv = document.createElement('div');
+    titleDiv.className = 'rank-player-title ' + (row.title_class || 'rank-gray');
+    titleDiv.textContent = (row.title_name || '') + ' (' + Number(row.high_score).toLocaleString() + ' pt)';
+
+    infoDiv.appendChild(nameDiv);
+    infoDiv.appendChild(titleDiv);
+
+    // 非表示・復活切り替えボタン
+    const toggleBtn = document.createElement('button');
+    toggleBtn.type = 'button';
+    if (row.is_hidden) {
+      toggleBtn.className = 'admin-action-btn admin-show-btn';
+      toggleBtn.textContent = '復活させる';
+      toggleBtn.addEventListener('click', () => toggleUserHidden(row.player_id, false));
+    } else {
+      toggleBtn.className = 'admin-action-btn admin-hide-btn';
+      toggleBtn.textContent = '非表示にする';
+      toggleBtn.addEventListener('click', () => toggleUserHidden(row.player_id, true));
+    }
+
+    item.appendChild(posDiv);
+    item.appendChild(infoDiv);
+    item.appendChild(toggleBtn);
+    adminRankingListEl.appendChild(item);
+  });
+}
+
+// 対象プレイヤーの非表示フラグをSupabase上で更新する
+async function toggleUserHidden(targetPlayerId, hideFlag) {
+  if (!supabaseClient) return;
+  adminStatusEl.textContent = '更新中...';
+
+  const res = await supabaseClient
+    .from('rankings')
+    .update({ is_hidden: hideFlag })
+    .eq('player_id', targetPlayerId);
+
+  if (res.error) {
+    alert('更新エラー: ' + res.error.message);
+    return;
+  }
+
+  await fetchAndRenderAdminRankings();
+}
+
+// ==========================================
 // ★ プロフィール画面の開閉・保存処理
 // ==========================================
 profileBtn.addEventListener('click', () => {
   playerNameInput.value = playerName;
+  if (playerTagSelect) {
+    playerTagSelect.value = playerTag;
+  }
 
   equippedTitleSelect.innerHTML = '';
   const availableTitles = allTitles.filter(t => unlockedTitles.includes(t.id));
@@ -424,6 +568,24 @@ profileBtn.addEventListener('click', () => {
   });
 
   profileModal.classList.remove('hidden');
+});
+
+saveProfileBtn.addEventListener('click', async () => {
+  const inputVal = playerNameInput.value.trim();
+  playerName = inputVal.length > 0 ? inputVal : 'ゲスト';
+  playerTag = playerTagSelect ? playerTagSelect.value : '';
+  equippedTitleId = equippedTitleSelect.value || 't1';
+
+  localStorage.setItem('typingPlayerName', playerName);
+  localStorage.setItem('typingPlayerTag', playerTag);
+  localStorage.setItem('typingEquippedTitleId', equippedTitleId);
+
+  updateProfileUI();
+  profileModal.classList.add('hidden');
+
+  if (highScore > 0) {
+    await syncScoreToSupabase();
+  }
 });
 
 saveProfileBtn.addEventListener('click', async () => {
@@ -805,44 +967,54 @@ function clearMissEffect() {
 clearTimeout(missTimerId);
 missCharEl.classList.remove('miss-error');
 }
-function isAnyModalOpen() {
-return !skinModal.classList.contains('hidden') ||
-!titlesModal.classList.contains('hidden') ||
-!profileModal.classList.contains('hidden') ||
-!rankingModal.classList.contains('hidden');
-}
-// スキップ処理の関数
-function skipCurrentWord() {
-  if (!isPlaying) return;
-  // スキップ時はコンボをリセットして次の単語へ
-  comboCount = 0;
-  expMultiplier = 1;
-  updateLevelUI();
-  playWrongSound();
-  setNextWord();
-}
+// 押されているキーを記録するセット（Esc + Ctrl + A の同時押し検知用）
+const pressedKeys = new Set();
 
-// スキップボタンのクリックイベント（ボタンを押した直後にSpaceキーで誤作動しないようフォーカスを外す）
-const skipBtn = document.getElementById('skip-btn');
-if (skipBtn) {
-  skipBtn.addEventListener('click', () => {
-    skipBtn.blur();
-    skipCurrentWord();
-  });
+document.addEventListener('keyup', (e) => {
+  pressedKeys.delete(e.key.toLowerCase());
+});
+
+window.addEventListener('blur', () => {
+  pressedKeys.clear();
+});
+
+function isAnyModalOpen() {
+  return !skinModal.classList.contains('hidden') ||
+         !titlesModal.classList.contains('hidden') ||
+         !profileModal.classList.contains('hidden') ||
+         !rankingModal.classList.contains('hidden') ||
+         (adminPanel && !adminPanel.classList.contains('hidden'));
 }
 
 document.addEventListener('keydown', (e) => {
-  // ポップアップ（プロフィール・ランキング・称号一覧・スキン）が開いているとき
+  const lowerKey = e.key.toLowerCase();
+  pressedKeys.add(lowerKey);
+
+  // ★ タイトル画面で「Esc + Ctrl + A」または「Ctrl + Alt + A」を押したら管理者パネルを開く
+  const isStartVisible = !startScreen.classList.contains('hidden');
+  const isAdminShortcut =
+    (e.ctrlKey && lowerKey === 'a' && pressedKeys.has('escape')) ||
+    (e.ctrlKey && e.altKey && lowerKey === 'a');
+
+  if (isStartVisible && isAdminShortcut) {
+    e.preventDefault();
+    pressedKeys.clear();
+    openAdminPanel();
+    return;
+  }
+
+  // ポップアップが開いているとき
   if (isAnyModalOpen()) {
-    // Escキーを押したら開いているポップアップを閉じる
     if (e.key === 'Escape') {
       skinModal.classList.add('hidden');
       titlesModal.classList.add('hidden');
       profileModal.classList.add('hidden');
       rankingModal.classList.add('hidden');
+      if (adminPanel) adminPanel.classList.add('hidden');
     }
     return;
   }
+
 
   // 1. タイトル画面または結果画面で「Spaceキー」を押したら即座にゲーム開始
   if (e.code === 'Space' || e.key === ' ') {

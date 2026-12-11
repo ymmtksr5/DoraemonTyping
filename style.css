@@ -798,3 +798,64 @@ margin: 5px 0;
   font-size: 0.85rem;
   color: var(--untyped-color);
 }
+
+/* --- 管理者用パネルのスタイル --- */
+.ranking-row.is-hidden-user {
+  opacity: 0.55;
+  background-color: rgba(231, 76, 60, 0.12);
+  border: 1px dashed #e74c3c;
+}
+
+.ranking-row.is-hidden-user .rank-player-name {
+  text-decoration: line-through;
+}
+
+.admin-action-btn {
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  border-radius: 6px;
+  margin-top: 0;
+  white-space: nowrap;
+}
+
+.admin-hide-btn {
+  background-color: #e74c3c;
+}
+
+.admin-hide-btn:hover {
+  background-color: #c0392b;
+}
+
+.admin-show-btn {
+  background-color: #2ecc71;
+}
+
+.admin-show-btn:hover {
+  background-color: #27ae60;
+}
+
+/* --- プレイヤー名の横に表示する小さなタグ --- */
+.player-name-row,
+.rank-name-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.rank-name-row {
+  justify-content: flex-start;
+}
+
+.player-tag {
+  font-size: 0.72rem;
+  font-weight: bold;
+  color: var(--accent-color);
+  background-color: rgba(52, 152, 219, 0.12);
+  border: 1px solid rgba(52, 152, 219, 0.35);
+  padding: 1px 6px;
+  border-radius: 4px;
+  letter-spacing: 0.5px;
+}
+
