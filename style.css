@@ -541,6 +541,50 @@ select {
   filter: drop-shadow(0 0 6px rgba(255, 100, 255, 0.6));
 }
 
+/* 烈火（燃えるオレンジ〜赤） */
+.rank-burn {
+  background: linear-gradient(90deg, #ff512f, #f09819, #ff512f);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shineFlow 2s linear infinite;
+  filter: drop-shadow(0 0 3px rgba(255, 81, 47, 0.5));
+}
+
+/* 百熱（真っ赤な炎＋強い輝き） */
+.rank-Redburn {
+  background: linear-gradient(90deg, #cb2d3e, #ef473a, #ff9966, #cb2d3e);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shineFlow 1.6s linear infinite;
+  filter: drop-shadow(0 0 5px rgba(239, 71, 58, 0.7));
+}
+
+/* 紫電（稲妻のような紫〜青白の閃光） */
+.rank-Elcpurple {
+  background: linear-gradient(90deg, #8e2de2, #4a00e0, #00f2fe, #8e2de2);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shineFlow 1.5s linear infinite;
+  filter: drop-shadow(0 0 5px rgba(142, 45, 226, 0.7));
+}
+
+/* 伝説（神々しい黄金＋白金の輝き） */
+.rank-legend {
+  background: linear-gradient(90deg, #f7971e, #ffd200, #ffffff, #ffd200, #f7971e);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shineFlow 1.8s linear infinite;
+  filter: drop-shadow(0 0 6px rgba(255, 210, 0, 0.75));
+}
+
 .rank-secret-cyber {
   background: linear-gradient(90deg, #00f2fe, #4facfe, #00f2fe);
 background-size: 200% auto;
@@ -723,4 +767,34 @@ color: #f39c12;
 font-weight: bold;
 font-size: 1.15rem;
 margin: 5px 0;
+}
+
+/* --- プレイ中のスキップボタン＆操作ヒント --- */
+.game-controls {
+  margin-top: 15px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+}
+
+.skip-btn {
+  background-color: #95a5a6;
+  color: white;
+  border: none;
+  padding: 8px 18px;
+  font-size: 0.9rem;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-top: 0;
+  transition: background-color 0.2s;
+}
+
+.skip-btn:hover {
+  background-color: #7f8c8d;
+}
+
+.shortcut-hint {
+  font-size: 0.85rem;
+  color: var(--untyped-color);
 }

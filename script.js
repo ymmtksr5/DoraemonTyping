@@ -36,7 +36,7 @@ const wordListsByLevel = {
     { jp: 'ミニドラ', kana: 'みにどら' },
     { jp: '石ころぼうし', kana: 'いしころぼうし' },
     { jp: '空気砲', kana: 'くうきほう' },
-    { jp: '着せ替えカメラ', kana: 'きせかえカメラ' },
+    { jp: '着せ替えカメラ', kana: 'きせかえかめら' },
     { jp: 'タイムふろしき', kana: 'たいむふろしき' },
     { jp: 'ほんやくこんにゃく', kana: 'ほんやくこんにゃく' },
     { jp: '通り抜けフープ', kana: 'とおりぬけふーぷ' },
@@ -48,14 +48,14 @@ const wordListsByLevel = {
   hard: [
     { jp: '桃太郎印のきびだんご', kana: 'ももたろうじるしのきびだんご' },
     { jp: 'チクタクボンワッペン', kana: 'ちくたくぼんわっぺん' },
-    { jp: 'チッポケット二次元カメラ', kana: 'ちっぽけっとにじげんがめら' },
+    { jp: 'チッポケット二次元カメラ', kana: 'ちっぽけっとにじげんかめら' },
     { jp: 'ぬいぐるみカメラとクルーム', kana: 'ぬいぐるみかめらとくるーむ' },
     { jp: 'ねがい七夕ロケット', kana: 'ねがいたなばたろけっと' },
     { jp: '地図世界入りこみ機', kana: 'ちずせかいはいりこみき' },
     { jp: 'タイムマシン', kana: 'たいむましん' },
     { jp: 'ムードもりあげ楽団', kana: 'むーどもりあげがくだん' },
     { jp: 'カムカムキャット', kana: 'かむかむきゃっと' },
-    { jp: '透視台と透視シール', kana: 'とうしだいととうしシール' }
+    { jp: '透視台と透視シール', kana: 'とうしだいととうししーる' }
   ],
   // 4. 超上級（15問目以降）：11文字以上の難関ロングワード
   expert: [
@@ -66,6 +66,7 @@ const wordListsByLevel = {
     { jp: 'ウルトラ・スペシャル・マイティ・ストロング・スーパーよろい', kana: 'うるとらすぺしゃるまいてぃすとろんぐすーぱーよろい' },
     { jp: '圧縮非常食三十食分詰め合わせ', kana: 'あっしゅくひじょうしょくさんじゅっしょくぶんつめあわせ' },
     { jp: '深海用海草胞子と魚の卵各種詰め合わせ', kana: 'しんかいようかいそうほうしとさかなのたまごかくしゅつめあわせ' },
+    { jp: '船舶専用レーダー高性能ワールドタイプ', kana: '	せんぱくせんようれーだーこうせいのうわーるどたいぷ' },
     { jp: '驚音波発振式ネズミ・ゴキブリ・南京虫・家ダニシロアリ退治機', kana: 'きょうおんぱはっしんしきねずみごきぶりなんきんむしいえだにしろありたいじき' }
   ]
 };
@@ -810,56 +811,132 @@ return !skinModal.classList.contains('hidden') ||
 !profileModal.classList.contains('hidden') ||
 !rankingModal.classList.contains('hidden');
 }
+// スキップ処理の関数
+function skipCurrentWord() {
+  if (!isPlaying) return;
+  // スキップ時はコンボをリセットして次の単語へ
+  comboCount = 0;
+  expMultiplier = 1;
+  updateLevelUI();
+  playWrongSound();
+  setNextWord();
+}
+
+// スキップボタンのクリックイベント（ボタンを押した直後にSpaceキーで誤作動しないようフォーカスを外す）
+const skipBtn = document.getElementById('skip-btn');
+if (skipBtn) {
+  skipBtn.addEventListener('click', () => {
+    skipBtn.blur();
+    skipCurrentWord();
+  });
+}
+
 document.addEventListener('keydown', (e) => {
-if (isAnyModalOpen()) return;
-if (e.key.length !== 1) return;
-if (isWaitingForFirstKey) {
-isWaitingForFirstKey = false;
-isPlaying = true;
-guideText.classList.add('hidden');
-playCorrectSound();
-startTimer();
-return;
-}
-if (!isPlaying) return;
-const key = e.key.toLowerCase();
-if (allowExtraN && key === 'n' && currentInput === '') {
-allowExtraN = false;
-clearMissEffect();
-typedRomaji += 'n';
-handleCorrectKey();
-updateWordDisplay();
-return;
-}
-const nextInput = currentInput + key;
-const currentPatterns = kanaChunks.at(chunkIndex);
-const exactMatch = currentPatterns.find(p => p === nextInput);
-const prefixMatch = currentPatterns.find(p => p.startsWith(nextInput));
-if (prefixMatch) {
-allowExtraN = false;
-clearMissEffect();
-currentInput = nextInput;
-typedRomaji += key;
-handleCorrectKey();
-if (exactMatch) {
-if (exactMatch === 'n' && currentPatterns.includes('nn')) {
-allowExtraN = true;
-}
-chunkIndex++;
-currentInput = '';
-}
-updateWordDisplay();
-if (chunkIndex >= kanaChunks.length) {
-setNextWord();
-}
-} else {
-comboCount = 0;
-expMultiplier = 1;
-updateLevelUI();
-playWrongSound();
-triggerMissEffect();
-missCount++;
-}
+  // ポップアップ（プロフィール・ランキング・称号一覧・スキン）が開いているとき
+  if (isAnyModalOpen()) {
+    // Escキーを押したら開いているポップアップを閉じる
+    if (e.key === 'Escape') {
+      skinModal.classList.add('hidden');
+      titlesModal.classList.add('hidden');
+      profileModal.classList.add('hidden');
+      rankingModal.classList.add('hidden');
+    }
+    return;
+  }
+
+  // 1. タイトル画面または結果画面で「Spaceキー」を押したら即座にゲーム開始
+  if (e.code === 'Space' || e.key === ' ') {
+    const isStartVisible = !startScreen.classList.contains('hidden');
+    const isResultVisible = !resultScreen.classList.contains('hidden');
+    if (isStartVisible || isResultVisible) {
+      e.preventDefault(); // 画面スクロールやボタン二重押しを防ぐ
+      prepareGame();
+      return;
+    }
+  }
+
+  // 2. タイピング画面（待機中・プレイ中）で「Escキー」を押したらホーム画面へ戻る
+  if (e.key === 'Escape') {
+    if (!gameScreen.classList.contains('hidden')) {
+      e.preventDefault();
+      returnToTitle();
+      return;
+    }
+  }
+
+  // 3. プレイ中に「Tabキー」を押したら問題をスキップ
+  if (e.key === 'Tab') {
+    if (!gameScreen.classList.contains('hidden')) {
+      e.preventDefault(); // ブラウザのフォーカス移動を防ぐ
+      if (isPlaying) {
+        skipCurrentWord();
+      }
+      return;
+    }
+  }
+
+  // 文字キー以外の特殊キー（Shiftなど）は無視
+  if (e.key.length !== 1) return;
+
+  // 最初のキー入力でタイマーをスタート（Spaceキーでもスタート可能）
+  if (isWaitingForFirstKey) {
+    isWaitingForFirstKey = false;
+    isPlaying = true;
+    guideText.classList.add('hidden');
+    playCorrectSound();
+    startTimer();
+    return;
+  }
+
+  if (!isPlaying) return;
+
+  const key = e.key.toLowerCase();
+
+  // 単語の途中の「ん」を n 1回で抜けた直後に、2回目の n が押された場合
+  if (allowExtraN && key === 'n' && currentInput === '') {
+    allowExtraN = false;
+    clearMissEffect();
+    typedRomaji += 'n';
+    handleCorrectKey();
+    updateWordDisplay();
+    return;
+  }
+
+  const nextInput = currentInput + key;
+  const currentPatterns = kanaChunks.at(chunkIndex);
+
+  const exactMatch = currentPatterns.find(p => p === nextInput);
+  const prefixMatch = currentPatterns.find(p => p.startsWith(nextInput));
+
+  if (prefixMatch) {
+    allowExtraN = false;
+    clearMissEffect();
+    currentInput = nextInput;
+    typedRomaji += key;
+    handleCorrectKey();
+
+    if (exactMatch) {
+      if (exactMatch === 'n' && currentPatterns.includes('nn')) {
+        allowExtraN = true;
+      }
+      chunkIndex++;
+      currentInput = '';
+    }
+
+    updateWordDisplay();
+
+    if (chunkIndex >= kanaChunks.length) {
+      clearedWordCount++;
+      setNextWord();
+    }
+  } else {
+    comboCount = 0;
+    expMultiplier = 1;
+    updateLevelUI();
+    playWrongSound();
+    triggerMissEffect();
+    missCount++;
+  }
 });
 function startTimer() {
 timerId = setInterval(() => {
@@ -871,58 +948,72 @@ endGame();
 }, 1000);
 }
 async function endGame() {
-clearInterval(timerId);
-clearMissEffect();
-isPlaying = false;
-gameScreen.classList.add('hidden');
-resultScreen.classList.remove('hidden');
-finalScoreEl.textContent = score.toLocaleString();
-finalLevelEl.textContent = level;
-missCountEl.textContent = missCount;
-let isUnlockedUpdated = false;
-const playStats = {
-score: score,
-level: level,
-miss: missCount,
-correctKeys: correctKeyCount
-};
-const earnedSecrets = secretTitlesList.filter(s => s.check(playStats));
-if (earnedSecrets.length > 0) {
-secretResultList.innerHTML = '';
-earnedSecrets.forEach(sec => {
-const div = document.createElement('div');
-div.className = 'secret-result-item ' + sec.rankClass;
-div.textContent = sec.name;
-secretResultList.appendChild(div);
-if (!unlockedTitles.includes(sec.id)) {
-unlockedTitles.push(sec.id);
-isUnlockedUpdated = true;
-}
-});
-secretResultBox.classList.remove('hidden');
-} else {
-secretResultBox.classList.add('hidden');
-}
-const earnedTitle = getTitleForScore(score);
-resultTitleNameEl.textContent = earnedTitle.name;
-resultTitleNameEl.className = 'result-title-name ' + earnedTitle.rankClass;
-if (!unlockedTitles.includes(earnedTitle.id)) {
-unlockedTitles.push(earnedTitle.id);
-isUnlockedUpdated = true;
-newTitleBadgeEl.classList.remove('hidden');
-} else {
-newTitleBadgeEl.classList.add('hidden');
-}
-if (isUnlockedUpdated) {
-localStorage.setItem('typingUnlockedTitles', JSON.stringify(unlockedTitles));
-}
-if (score > highScore) {
-highScore = score;
-localStorage.setItem('typingHighScore', highScore);
-highScoreEl.textContent = highScore.toLocaleString();
-newRecordMsg.classList.remove('hidden');
-await syncScoreToSupabase();
-} else {
-newRecordMsg.classList.add('hidden');
-}
+  clearInterval(timerId);
+  clearMissEffect();
+  isPlaying = false;
+  gameScreen.classList.add('hidden');
+  resultScreen.classList.remove('hidden');
+
+  finalScoreEl.textContent = score.toLocaleString();
+  finalLevelEl.textContent = level;
+  missCountEl.textContent = missCount;
+
+  let isUnlockedUpdated = false;
+
+  // 1. 隠し称号の達成チェック
+  const playStats = {
+    score: score,
+    level: level,
+    miss: missCount,
+    correctKeys: correctKeyCount
+  };
+  const earnedSecrets = secretTitlesList.filter(s => s.check(playStats));
+
+  if (earnedSecrets.length > 0 && secretResultBox && secretResultList) {
+    secretResultList.innerHTML = '';
+    earnedSecrets.forEach(sec => {
+      const div = document.createElement('div');
+      div.className = 'secret-result-item ' + sec.rankClass;
+      div.textContent = sec.name;
+      secretResultList.appendChild(div);
+
+      if (!unlockedTitles.includes(sec.id)) {
+        unlockedTitles.push(sec.id);
+        isUnlockedUpdated = true;
+      }
+    });
+    secretResultBox.classList.remove('hidden');
+  } else if (secretResultBox) {
+    secretResultBox.classList.add('hidden');
+  }
+
+  // 2. 通常称号の判定と表示（毎回必ず表示）
+  const earnedTitle = getTitleForScore(score);
+  if (resultTitleNameEl && earnedTitle) {
+    resultTitleNameEl.textContent = earnedTitle.name;
+    resultTitleNameEl.className = 'result-title-name ' + earnedTitle.rankClass;
+
+    if (!unlockedTitles.includes(earnedTitle.id)) {
+      unlockedTitles.push(earnedTitle.id);
+      isUnlockedUpdated = true;
+      if (newTitleBadgeEl) newTitleBadgeEl.classList.remove('hidden');
+    } else {
+      if (newTitleBadgeEl) newTitleBadgeEl.classList.add('hidden');
+    }
+  }
+
+  if (isUnlockedUpdated) {
+    localStorage.setItem('typingUnlockedTitles', JSON.stringify(unlockedTitles));
+  }
+
+  // 3. ハイスコア更新チェック＆Supabase送信
+  if (score > highScore) {
+    highScore = score;
+    localStorage.setItem('typingHighScore', highScore);
+    highScoreEl.textContent = highScore.toLocaleString();
+    newRecordMsg.classList.remove('hidden');
+    await syncScoreToSupabase();
+  } else {
+    newRecordMsg.classList.add('hidden');
+  }
 }
