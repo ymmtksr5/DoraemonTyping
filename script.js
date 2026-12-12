@@ -239,6 +239,7 @@ const closeSkinBtn = document.getElementById('close-skin-btn');
 const themeSelect = document.getElementById('theme-select');
 const fontSelect = document.getElementById('font-select');
 
+
 const startBtn = document.getElementById('start-btn');
 const retryBtn = document.getElementById('retry-btn');
 const titleBtn = document.getElementById('title-btn');
@@ -283,6 +284,25 @@ if (!unlockedTitles.includes('t1')) {
 unlockedTitles.push('t1');
 }
 let equippedTitleId = localStorage.getItem('typingEquippedTitleId') || 't1';
+
+// タグ名から専用CSSクラス（虹色・ピンク・緑・金・サイバー）を取得する関数
+function getTagClass(tagValue) {
+  switch (tagValue) {
+    case '開発者':
+      return ' tag-dev';
+    case 'コンテンツクリエイター':
+      return ' tag-creator';
+    case '公認マスター':
+      return ' tag-official';
+    case '一万超えの猛者':
+      return ' tag-gold';
+    case '無敗の精密機械':
+      return ' tag-cyber';
+    default:
+      return '';
+  }
+}
+
 highScoreEl.textContent = highScore.toLocaleString();
 themeSelect.value = currentTheme;
 fontSelect.value = currentFont;
@@ -294,13 +314,14 @@ return allTitles.find(t => t.id === equippedTitleId) || titlesList.at(0);
 function updateProfileUI() {
   displayPlayerNameEl.textContent = playerName;
 
-  // タグが設定されているときだけ [タグ名] を表示、初期状態（空）なら隠す
+  // タグが設定されているときだけ [タグ名] を専用エフェクト付きで表示
   if (playerTag && displayPlayerTagEl) {
     displayPlayerTagEl.textContent = '[' + playerTag + ']';
+    displayPlayerTagEl.className = 'player-tag' + getTagClass(playerTag);
     displayPlayerTagEl.classList.remove('hidden');
   } else if (displayPlayerTagEl) {
     displayPlayerTagEl.textContent = '';
-    displayPlayerTagEl.classList.add('hidden');
+    displayPlayerTagEl.className = 'player-tag hidden';
   }
 
   const titleObj = getEquippedTitleObj();
@@ -412,13 +433,14 @@ async function fetchAndRenderRankings() {
     nameDiv.textContent = row.player_name + (row.player_id === playerId ? ' (あなた)' : '');
     nameRow.appendChild(nameDiv);
 
-    // タグが設定されている場合のみ名前の右に小さく表示
+    // タグが設定されている場合のみ名前の右に専用エフェクト付きで表示
     if (row.player_tag) {
       const tagSpan = document.createElement('span');
-      tagSpan.className = 'player-tag';
+      tagSpan.className = 'player-tag' + getTagClass(row.player_tag);
       tagSpan.textContent = '[' + row.player_tag + ']';
       nameRow.appendChild(tagSpan);
     }
+
 
     const titleDiv = document.createElement('div');
     titleDiv.className = 'rank-player-title ' + (row.title_class || 'rank-gray');
@@ -442,10 +464,21 @@ async function fetchAndRenderRankings() {
 // ==========================================
 // ★ 管理者用パネル（admin-panel）の処理
 // ==========================================
+// ==========================================
+// ★ 管理者用パネル（admin-panel）の処理（非表示＆特別タグ付与対応）
+// ==========================================
 const adminPanel = document.getElementById('admin-panel');
 const adminStatusEl = document.getElementById('admin-status');
 const adminRankingListEl = document.getElementById('admin-ranking-list');
 const closeAdminBtn = document.getElementById('close-admin-btn');
+
+// 付与可能な特別タグ一覧
+const SPECIAL_TAG_OPTIONS = [
+  { value: '', label: '特別タグなし' },
+  { value: '開発者', label: '👑 [開発者]' },
+  { value: 'コンテンツクリエイター', label: '👑 [コンテンツクリエイター]' },
+  { value: '公認マスター', label: '👑 [公認マスター]' }
+];
 
 if (closeAdminBtn) {
   closeAdminBtn.addEventListener('click', () => {
@@ -486,7 +519,7 @@ async function fetchAndRenderAdminRankings() {
   }
 
   const data = res.data || [];
-  adminStatusEl.textContent = '上位20名のスコア管理（非表示にした記録は通常ランキングから消えます）';
+  adminStatusEl.textContent = '上位20名のスコア管理・特別タグ付与';
 
   data.forEach((row, index) => {
     const item = document.createElement('div');
@@ -501,7 +534,9 @@ async function fetchAndRenderAdminRankings() {
 
     const nameDiv = document.createElement('div');
     nameDiv.className = 'rank-player-name';
-    nameDiv.textContent = row.player_name + (row.is_hidden ? ' 【非表示中】' : '');
+    const currentSpecials = Array.isArray(row.special_tags) ? row.special_tags : [];
+    const badgeText = currentSpecials.length > 0 ? ' 👑[' + currentSpecials.join(', ') + ']' : '';
+    nameDiv.textContent = row.player_name + badgeText + (row.is_hidden ? ' 【非表示中】' : '');
 
     const titleDiv = document.createElement('div');
     titleDiv.className = 'rank-player-title ' + (row.title_class || 'rank-gray');
@@ -510,7 +545,10 @@ async function fetchAndRenderAdminRankings() {
     infoDiv.appendChild(nameDiv);
     infoDiv.appendChild(titleDiv);
 
-    // 非表示・復活切り替えボタン
+    // 右側コントロールボックス（非表示ボタン ＋ 特別タグ付与セレクト）
+    const ctrlBox = document.createElement('div');
+    ctrlBox.className = 'admin-controls-box';
+
     const toggleBtn = document.createElement('button');
     toggleBtn.type = 'button';
     if (row.is_hidden) {
@@ -523,9 +561,29 @@ async function fetchAndRenderAdminRankings() {
       toggleBtn.addEventListener('click', () => toggleUserHidden(row.player_id, true));
     }
 
+    // 特別タグ付与プルダウン
+    const tagSelect = document.createElement('select');
+    tagSelect.className = 'admin-tag-select';
+    SPECIAL_TAG_OPTIONS.forEach(optDef => {
+      const opt = document.createElement('option');
+      opt.value = optDef.value;
+      opt.textContent = optDef.label;
+      if (optDef.value && currentSpecials.includes(optDef.value)) {
+        opt.selected = true;
+      }
+      tagSelect.appendChild(opt);
+    });
+
+    tagSelect.addEventListener('change', (e) => {
+      updateUserSpecialTag(row.player_id, e.target.value);
+    });
+
+    ctrlBox.appendChild(toggleBtn);
+    ctrlBox.appendChild(tagSelect);
+
     item.appendChild(posDiv);
     item.appendChild(infoDiv);
-    item.appendChild(toggleBtn);
+    item.appendChild(ctrlBox);
     adminRankingListEl.appendChild(item);
   });
 }
@@ -548,12 +606,76 @@ async function toggleUserHidden(targetPlayerId, hideFlag) {
   await fetchAndRenderAdminRankings();
 }
 
+// 対象プレイヤーの特別タグ（special_tags）をSupabase上で更新する
+async function updateUserSpecialTag(targetPlayerId, selectedTag) {
+  if (!supabaseClient) return;
+  adminStatusEl.textContent = '特別タグを更新中...';
+
+  const newSpecialTags = selectedTag ? [selectedTag] : [];
+
+  const res = await supabaseClient
+    .from('rankings')
+    .update({ special_tags: newSpecialTags })
+    .eq('player_id', targetPlayerId);
+
+  if (res.error) {
+    alert('タグ付与エラー: ' + res.error.message);
+    return;
+  }
+
+  // 自分自身に付与した場合はローカルにも即反映
+  if (targetPlayerId === playerId) {
+    localStorage.setItem('typingSpecialTags', JSON.stringify(newSpecialTags));
+  }
+
+  await fetchAndRenderAdminRankings();
+}
+
+
+
 // ==========================================
-// ★ プロフィール画面の開閉・保存処理
+// ★ プロフィール画面の開閉・保存処理（特別タグ対応）
 // ==========================================
-profileBtn.addEventListener('click', () => {
+const SPECIAL_TAG_LABELS = {
+  '開発者': '👑 [開発者] (限定付与)',
+  'コンテンツクリエイター': '👑 [コンテンツクリエイター] (限定付与)',
+  '公認マスター': '👑 [公認マスター] (限定付与)'
+};
+
+profileBtn.addEventListener('click', async () => {
   playerNameInput.value = playerName;
+
+  // Supabaseから最新の特別タグ(special_tags)を取得して反映
+  let mySpecialTags = JSON.parse(localStorage.getItem('typingSpecialTags')) || [];
+  if (supabaseClient) {
+    const res = await supabaseClient
+      .from('rankings')
+      .select('special_tags')
+      .eq('player_id', playerId)
+      .maybeSingle();
+
+    if (res.data && Array.isArray(res.data.special_tags)) {
+      mySpecialTags = res.data.special_tags;
+      localStorage.setItem('typingSpecialTags', JSON.stringify(mySpecialTags));
+    }
+  }
+
+  // 一旦既存の「👑」特別タグ選択肢をリセットしてから追加し直す
   if (playerTagSelect) {
+    Array.from(playerTagSelect.options).forEach(opt => {
+      if (opt.dataset.isSpecial === 'true') opt.remove();
+    });
+
+    mySpecialTags.forEach(tagVal => {
+      if (tagVal) {
+        const opt = document.createElement('option');
+        opt.value = tagVal;
+        opt.textContent = SPECIAL_TAG_LABELS[tagVal] || ('👑 [' + tagVal + '] (限定付与)');
+        opt.dataset.isSpecial = 'true';
+        playerTagSelect.appendChild(opt);
+      }
+    });
+
     playerTagSelect.value = playerTag;
   }
 
@@ -586,26 +708,6 @@ saveProfileBtn.addEventListener('click', async () => {
   if (highScore > 0) {
     await syncScoreToSupabase();
   }
-});
-
-saveProfileBtn.addEventListener('click', async () => {
-  const inputVal = playerNameInput.value.trim();
-  playerName = inputVal.length > 0 ? inputVal : 'ゲスト';
-  equippedTitleId = equippedTitleSelect.value || 't1';
-
-  localStorage.setItem('typingPlayerName', playerName);
-  localStorage.setItem('typingEquippedTitleId', equippedTitleId);
-
-  updateProfileUI();
-  profileModal.classList.add('hidden');
-
-  if (highScore > 0) {
-    await syncScoreToSupabase();
-  }
-});
-
-profileModal.addEventListener('click', (e) => {
-  if (e.target === profileModal) profileModal.classList.add('hidden');
 });
 
 // ==========================================
@@ -781,18 +883,31 @@ function resetLevelSystem() {
 function updateLevelUI() {
   levelNumEl.textContent = level;
   multNumEl.textContent = level;
-  document.getElementById('exp-num').textContent = currentExp; // ← この1行を追加！
+  document.getElementById('exp-num').textContent = currentExp;
 
   const percentage = Math.min(100, (currentExp / requiredExp) * 100);
   expBarFillEl.style.height = percentage + '%';
 
+  // 毎クリック経験値（expMultiplier）に応じた4段階の色分け
+  let tier = 1;
+  if (expMultiplier >= 201) {
+    tier = 4; // 201以上：虹色
+  } else if (expMultiplier >= 100) {
+    tier = 3; // 100〜200：青・紫
+  } else if (expMultiplier >= 51) {
+    tier = 2; // 51〜99：オレンジ〜赤
+  } else {
+    tier = 1; // 1〜50：黄色・オレンジ
+  }
+
+  expBarFillEl.className = 'exp-bar-fill exp-tier-' + tier;
+
   if (expMultiplier >= 2) {
     comboBadge.textContent = '🔥 ノーミス継続！EXP +' + expMultiplier.toLocaleString();
+    comboBadge.className = 'combo-badge badge-tier-' + tier;
     comboBadge.classList.remove('hidden');
-    expBarFillEl.classList.add('double-exp');
   } else {
     comboBadge.classList.add('hidden');
-    expBarFillEl.classList.remove('double-exp');
   }
 }
 
@@ -938,6 +1053,27 @@ function setNextWord() {
   clearMissEffect();
   updateWordDisplay();
 }
+
+// 現在の問題をスキップする処理（Tabキー・スキップボタン共通）
+function skipCurrentWord() {
+  if (!isPlaying) return;
+  comboCount = 0;
+  expMultiplier = 1;
+  updateLevelUI();
+  clearMissEffect();
+  setNextWord();
+}
+
+const skipBtn = document.getElementById('skip-btn');
+if (skipBtn) {
+  skipBtn.addEventListener('click', () => {
+    skipCurrentWord();
+    skipBtn.blur(); // ボタンを押した後にSpaceキーで誤作動しないようフォーカスを外す
+  });
+}
+
+
+
 function updateWordDisplay() {
 jpWordEl.textContent = currentWord.jp;
 typedEl.textContent = typedRomaji;
@@ -977,6 +1113,8 @@ document.addEventListener('keyup', (e) => {
 window.addEventListener('blur', () => {
   pressedKeys.clear();
 });
+
+
 
 function isAnyModalOpen() {
   return !skinModal.classList.contains('hidden') ||

@@ -54,15 +54,48 @@ body.theme-sakura {
   --untyped-color: #9d174d;
 }
 
-/* --- フォント定義（8種類） --- */
-body.font-sans { font-family: 'Noto Sans JP', sans-serif; }
-body.font-rounded { font-family: 'M PLUS Rounded 1c', sans-serif; }
-body.font-serif { font-family: 'Noto Serif JP', serif; }
-body.font-mono { font-family: 'Roboto Mono', 'Noto Sans JP', monospace; }
-body.font-dot { font-family: 'DotGothic16', sans-serif; }
-body.font-hand { font-family: 'Hachi Maru Pop', cursive; }
-body.font-reggae { font-family: 'Reggae One', sans-serif; }
-body.font-kaisei { font-family: 'Kaisei Decol', serif; }
+body.theme-yellow {
+  --bg-color: #fcfbe7;
+  --card-bg: #ffffff;
+  --text-color: #838118;
+  --title-color: #b6be18;
+  --box-bg: #fdfcf2;
+  --accent-color: #e6ec48;
+  --accent-hover: #ebe412cf;
+  --untyped-color: #9d8017;
+}
+
+body.theme-natural {
+  --bg-color: #e7fce7;
+  --card-bg: #ffffff;
+  --text-color: #18831a;
+  --title-color: #18be5a;
+  --box-bg: #fdfcf2;
+  --accent-color: #4dec48;
+  --accent-hover: #12eb16a5;
+  --untyped-color: #179d1b;
+}
+
+body.theme-red {
+  --bg-color: #451919;
+  --card-bg: #121212;
+  --text-color: #ff0000;
+  --title-color: #be1818;
+  --box-bg: #2c0000;
+  --accent-color: #ec4848;
+  --accent-hover: #eb1212a5;
+  --untyped-color: #9d1717;
+}
+
+/* --- フォント定義（8種類・確実適用） --- */
+body.font-sans, body.font-sans button, body.font-sans input, body.font-sans select { font-family: 'Noto Sans JP', sans-serif !important; }
+body.font-rounded, body.font-rounded button, body.font-rounded input, body.font-rounded select { font-family: 'M PLUS Rounded 1c', sans-serif !important; }
+body.font-serif, body.font-serif button, body.font-serif input, body.font-serif select { font-family: 'Noto Serif JP', serif !important; }
+body.font-mono, body.font-mono button, body.font-mono input, body.font-mono select { font-family: 'Roboto Mono', 'Noto Sans JP', monospace !important; }
+body.font-dot, body.font-dot button, body.font-dot input, body.font-dot select { font-family: 'DotGothic16', sans-serif !important; }
+body.font-hand, body.font-hand button, body.font-hand input, body.font-hand select { font-family: 'Hachi Maru Pop', cursive !important; }
+body.font-reggae, body.font-reggae button, body.font-reggae input, body.font-reggae select { font-family: 'Reggae One', sans-serif !important; }
+body.font-kaisei, body.font-kaisei button, body.font-kaisei input, body.font-kaisei select { font-family: 'Kaisei Decol', serif !important; }
 
 /* --- 基本レイアウト --- */
 body {
@@ -711,13 +744,41 @@ align-items: flex-end;
 margin: 6px 0;
 }
 .exp-bar-fill {
-width: 100%;
-height: 0%;
-background: linear-gradient(to top, #2ecc71, #f1c40f);
-transition: height 0.15s ease-out;
+  width: 100%;
+  height: 0%;
+  background: linear-gradient(to top, #f39c12, #f1c40f);
+  transition: height 0.15s ease-out;
 }
-.exp-bar-fill.double-exp {
-background: linear-gradient(to top, #e67e22, #e74c3c);
+.exp-bar-fill.exp-tier-1 {
+  background: linear-gradient(to top, #f39c12, #f1c40f);
+}
+.exp-bar-fill.exp-tier-2 {
+  background: linear-gradient(to top, #e74c3c, #e67e22);
+}
+.exp-bar-fill.exp-tier-3 {
+  background: linear-gradient(to top, #8e44ad, #3498db);
+}
+.exp-bar-fill.exp-tier-4 {
+  background: linear-gradient(
+    to top,
+    #ff2400, #e8b71d, #1de840, #1ddde8, #2b1de8, #dd00f3, #ff2400
+  );
+  background-size: 100% 200%;
+  animation: rainbowBarFlow 1.5s linear infinite;
+  box-shadow: 0 0 8px rgba(255, 100, 255, 0.7);
+}
+@keyframes rainbowBarFlow {
+  0% { background-position: 0% 100%; }
+  100% { background-position: 0% 0%; }
+}
+
+.combo-badge.badge-tier-1 { background-color: #f39c12; }
+.combo-badge.badge-tier-2 { background-color: #e74c3c; }
+.combo-badge.badge-tier-3 { background-color: #8e44ad; }
+.combo-badge.badge-tier-4 {
+  background: linear-gradient(90deg, #ff2400, #e8b71d, #1de840, #1ddde8, #8e44ad, #ff2400);
+  background-size: 200% auto;
+  animation: shineFlow 1.5s linear infinite, pulse 1s infinite alternate;
 }
 .score-mult {
 font-size: 0.72rem;
@@ -732,7 +793,6 @@ margin-bottom: 10px;
 #romaji-word {
   font-size: 1.65rem;
   letter-spacing: 1.5px;
-  font-family: 'Roboto Mono', monospace;
   overflow-wrap: anywhere; /* ★枠の端まで来たら自動で次の行へ折り返す */
   word-break: break-all;
   line-height: 1.4;
@@ -859,3 +919,71 @@ margin: 5px 0;
   letter-spacing: 0.5px;
 }
 
+
+
+/* --- 管理者パネル内の縦並びコントロール＆特別タグ装飾 --- */
+.admin-controls-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+}
+
+.admin-tag-select {
+  padding: 4px 6px;
+  font-size: 0.78rem;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+}
+
+.player-tag.tag-gold {
+  color: #b8860b;
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.25), rgba(218, 165, 32, 0.15));
+  border: 1px solid #ffd700;
+  box-shadow: 0 0 6px rgba(255, 215, 0, 0.5);
+  text-shadow: 0 0 2px rgba(255, 215, 0, 0.4);
+}
+
+.player-tag.tag-cyber {
+  color: #00a8ff;
+  background: rgba(0, 242, 254, 0.12);
+  border: 1px solid #00f2fe;
+  box-shadow: 0 0 6px rgba(0, 242, 254, 0.55);
+}
+
+.player-tag.tag-dev {
+  color: #ffffff;
+  background: linear-gradient(90deg, #ff0055, #ff9900, #00ccff, #aa00ff, #ff0055);
+  background-size: 200% auto;
+  border: 1px solid #ffffff;
+  animation: shineFlow 2s linear infinite;
+  box-shadow: 0 0 8px rgba(255, 100, 255, 0.65);
+}
+
+.player-tag.tag-creator {
+  color: #ffffff;
+  background: linear-gradient(90deg, #ec008c, #fc6767, #ec008c);
+  background-size: 200% auto;
+  border: 1px solid #ff9a9e;
+  animation: shineFlow 2.2s linear infinite;
+  box-shadow: 0 0 7px rgba(236, 0, 140, 0.55);
+}
+
+.player-tag.tag-official {
+  color: #ffffff;
+  background: linear-gradient(90deg, #11998e, #38ef7d, #11998e);
+  background-size: 200% auto;
+  border: 1px solid #38ef7d;
+  animation: shineFlow 2.5s linear infinite;
+  box-shadow: 0 0 6px rgba(56, 239, 125, 0.5);
+}
+
+/* --- フォント最優先適用 --- */
+body.font-sans, body.font-sans * { font-family: 'Noto Sans JP', sans-serif !important; }
+body.font-rounded, body.font-rounded * { font-family: 'M PLUS Rounded 1c', sans-serif !important; }
+body.font-serif, body.font-serif * { font-family: 'Noto Serif JP', serif !important; }
+body.font-mono, body.font-mono * { font-family: 'Roboto Mono', 'Noto Sans JP', monospace !important; }
+body.font-dot, body.font-dot * { font-family: 'DotGothic16', sans-serif !important; }
+body.font-hand, body.font-hand * { font-family: 'Hachi Maru Pop', cursive !important; }
+body.font-reggae, body.font-reggae * { font-family: 'Reggae One', sans-serif !important; }
+body.font-kaisei, body.font-kaisei * { font-family: 'Kaisei Decol', serif !important; }

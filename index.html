@@ -6,6 +6,28 @@
   <title>ドラえもん秘密道具タイピング</title>
   <link rel="stylesheet" href="style.css">
   <script src="supabase.js"></script>
+    <script>
+    (function() {
+      const domain = 'fonts' + '.' + 'googleapis' + '.' + 'com';
+      const path = '/css2?';
+      const families = [
+        'family=DotGothic16',
+        'family=Hachi+Maru+Pop',
+        'family=Kaisei+Decol:wght@700',
+        'family=M+PLUS+Rounded+1c:wght@400;700',
+        'family=Noto+Sans+JP:wght@400;700',
+        'family=Noto+Serif+JP:wght@400;700',
+        'family=Reggae+One',
+        'family=Roboto+Mono:wght@500',
+        'display=swap'
+      ].join('&');
+
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = 'https://' + domain + path + families;
+      document.head.appendChild(link);
+    })();
+  </script>
 </head>
 <body class="theme-light font-sans">
   <div class="container">
@@ -125,6 +147,10 @@
             <option value="学生">[学生]</option>
             <option value="社会人">[社会人]</option>
             <option value="夜更かし勢">[夜更かし勢]</option>
+            <option value="ドーパミン中毒">[ドーパミン中毒]</option>
+            <option value="猛者">[猛者]</option>
+            <option value="新入り">[新入り]</option>
+            <option value="滅">[滅]</option>
           </select>
         </div>
 
@@ -167,6 +193,9 @@
             <option value="theme-dark">ダークモード（黒）</option>
             <option value="theme-ocean">オーシャン（青）</option>
             <option value="theme-sakura">サクラ（ピンク）</option>
+            <option value="theme-yellow">ゴールド（黄色）</option>
+            <option value="theme-natural">ナチュラル（緑）</option>
+            <option value="theme-red">アクセントレッド（赤黒）</option>
           </select>
         </div>
 
@@ -199,9 +228,6 @@
       <button id="close-admin-btn" type="button">閉じる</button>
     </div>
   </div>
-
-  <script src="script.js"></script>
-</body>
 
   <script src="script.js"></script>
 </body>
