@@ -87,6 +87,28 @@ body.theme-red {
   --untyped-color: #9d1717;
 }
 
+body.theme-1x {
+  --bg-color: #1c4519;
+  --card-bg: #121212;
+  --text-color: #1aff00;
+  --title-color: #18be2e;
+  --box-bg: #002c07;
+  --accent-color: #5bec48;
+  --accent-hover: #12eb16a5;
+  --untyped-color: #2b9d17;
+}
+
+body.theme-purple {
+  --bg-color: #2f1945;
+  --card-bg: #121212;
+  --text-color: #9900ff;
+  --title-color: #8118be;
+  --box-bg: #1d002c;
+  --accent-color: #a848ec;
+  --accent-hover: #7f12eba5;
+  --untyped-color: #3f179d;
+}
+
 /* --- フォント定義（8種類・確実適用） --- */
 body.font-sans, body.font-sans button, body.font-sans input, body.font-sans select { font-family: 'Noto Sans JP', sans-serif !important; }
 body.font-rounded, body.font-rounded button, body.font-rounded input, body.font-rounded select { font-family: 'M PLUS Rounded 1c', sans-serif !important; }
