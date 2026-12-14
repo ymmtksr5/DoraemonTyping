@@ -49,19 +49,19 @@
 
       <p>制限時間は60秒！どれだけスコアを稼げるか挑戦しよう。</p>
 
-      <div class="button-group">
-        <button id="start-btn">スタート</button>
-        <div class="sub-btn-row">
-          <button id="ranking-btn" class="secondary-btn">👑 ランキング</button>
-          <button id="profile-btn" class="secondary-btn">👤 プロフィール</button>
-        </div>
-        <div class="sub-btn-row">
-          <button id="title-list-btn" class="secondary-btn">🏅 称号一覧</button>
-          <button id="skin-btn" class="secondary-btn">🎨 スキン</button>
-        </div>
-      </div>
-    </div>
-
+ <div class="button-group">
+  <button id="start-btn">スタート (Space)</button>
+  <div class="sub-btn-row">
+    <button id="profile-btn" class="secondary-btn">👤 プロフィール</button>
+    <button id="ranking-btn" class="secondary-btn">🏆 ランキング</button>
+  </div>
+  <div class="sub-btn-row">
+    <button id="title-list-btn" class="secondary-btn">🎖 称号一覧</button>
+    <button id="skin-btn" class="secondary-btn">🎨 スキン</button>
+    <button id="settings-btn" class="secondary-btn">⚙ 設定</button>
+  </div>
+</div>
+</div>
      <!-- 2. タイピング画面 -->
     <div id="game-screen" class="hidden">
       <div class="info">
@@ -87,7 +87,7 @@
           <div class="exp-bar-bg">
             <div id="exp-bar-fill" class="exp-bar-fill"></div>
           </div>
-          <div class="exp-text"><span id="exp-num">0</span>/100</div>
+          <div class="exp-text"><span id="exp-num">0</span>/<span id="req-exp-num">100</span></div>
           <div class="score-mult">1打 = <strong id="mult-num">1</strong>pt</div>
         </div>
       </div>
@@ -151,6 +151,8 @@
             <option value="猛者">[猛者]</option>
             <option value="新入り">[新入り]</option>
             <option value="滅">[滅]</option>
+            <option value="ロブロ民">[ロブロ民]</option>
+            <option value="フォートナイト好き">[フォートナイト好き]</option>
           </select>
         </div>
 
@@ -230,6 +232,23 @@
       <button id="close-admin-btn" type="button">閉じる</button>
     </div>
   </div>
+
+<div id="settings-modal" class="modal hidden">
+  <div class="modal-content">
+    <h2>⚙ ゲーム設定</h2>
+    <p class="modal-sub">難易度（モード）を選択できます</p>
+    <div class="settings-box">
+      <div class="setting-item">
+        <label for="solo-difficulty-select">難易度設定：</label>
+        <select id="solo-difficulty-select">
+          <option value="classic">クラシック（標準・必要EXP 100）</option>
+          <option value="expert">エクストリーム（超上級のみ・必要EXP 200）</option>
+        </select>
+      </div>
+    </div>
+    <button id="close-settings-btn">閉じる</button>
+  </div>
+</div>
 
   <script src="script.js"></script>
 </body>

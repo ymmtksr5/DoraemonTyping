@@ -96,7 +96,7 @@ const wordListsByLevel = {
     { jp: 'ウルトラ・スペシャル・マイティ・ストロング・スーパーよろい', kana: 'うるとらすぺしゃるまいてぃすとろんぐすーぱーよろい' },
     { jp: '圧縮非常食三十食分詰め合わせ', kana: 'あっしゅくひじょうしょくさんじゅっしょくぶんつめあわせ' },
     { jp: '深海用海草胞子と魚の卵各種詰め合わせ', kana: 'しんかいようかいそうほうしとさかなのたまごかくしゅつめあわせ' },
-    { jp: '船舶専用レーダー高性能ワールドタイプ', kana: '	せんぱくせんようれーだーこうせいのうわーるどたいぷ' },
+    { jp: '船舶専用レーダー高性能ワールドタイプ', kana: 'せんぱくせんようれーだーこうせいのうわーるどたいぷ' },
     { jp: '驚音波発振式ネズミ・ゴキブリ・南京虫・家ダニ・シロアリ退治機', kana: 'きょうおんぱはっしんしきねずみごきぶりなんきんむしいえだにしろありたいじき' },
     { jp: 'アスレチックハウスアウトドアバージョン', kana: 'あすれちっくはうすあうとどあばーじょん' },
   ]
@@ -316,21 +316,45 @@ unlockedTitles.push('t1');
 }
 let equippedTitleId = localStorage.getItem('typingEquippedTitleId') || 't1';
 
-// タグ名から専用CSSクラス（虹色・ピンク・緑・金・サイバー）を取得する関数
+// タグ名から専用CSSクラス（グラデーション＆単色カラー）を取得する関数
 function getTagClass(tagValue) {
   switch (tagValue) {
+    // 1. 管理者限定・特別タグ（グラデーション）
     case '開発者':
       return ' tag-dev';
     case 'コンテンツクリエイター':
       return ' tag-creator';
     case '公認マスター':
       return ' tag-official';
+
+    // 2. 特定のタグ（グラデーション）
     case '一万超えの猛者':
       return ' tag-gold';
     case '無敗の精密機械':
       return ' tag-cyber';
+    case 'ガチ勢':
+      return ' tag-grad-fire';
+    case 'ノーミス狙い':
+      return ' tag-grad-aqua';
+    case 'ドーパミン中毒':
+      return ' tag-dopamine-rainbow';
+    case '滅':
+      return ' tag-metu';
+    // 3. その他のタグ（薄い赤・緑・青・紫・オレンジなどの単色）
+    case '初心者':
+      return ' tag-soft-green';
+    case 'エンジョイ勢':
+      return ' tag-soft-orange';
+    case 'プログラマー':
+      return ' tag-soft-purple';
+    case '学生':
+      return ' tag-soft-blue';
+    case '社会人':
+      return ' tag-soft-red';
+    case '新入り':
+      return ' tag-soft-green';
     default:
-      return '';
+      return ' tag-soft-red'; // 上記以外のタグにも薄い赤を適用
   }
 }
 
@@ -523,11 +547,40 @@ if (adminPanel) {
   });
 }
 
-// 管理者パネルを開いて上位20人（非表示含む）を表示
+// ★ 管理者用パスワード（お好きな文字列に変更してください）
+const ADMIN_SECRET_PASSWORD = 'admin1234';
+
+// 管理者パネルを開いて上位20人（非表示含む）を表示（二重ロック付き）
 async function openAdminPanel() {
+  if (!supabaseClient) {
+    alert('Supabaseが未接続です');
+    return;
+  }
+
+  // 1. 特定の人（Supabase上で is_admin = true のプレイヤーID）かチェック
+  const authRes = await supabaseClient
+    .from('rankings')
+    .select('is_admin')
+    .eq('player_id', playerId)
+    .maybeSingle();
+
+  if (authRes.error || !authRes.data || authRes.data.is_admin !== true) {
+    alert('アクセス権限がありません。');
+    return;
+  }
+
+  // 2. パスワード認証チェック
+  const inputPass = window.prompt('管理者パスワードを入力してください：');
+  if (inputPass === null) return; // キャンセル時
+  if (inputPass !== ADMIN_SECRET_PASSWORD) {
+    alert('パスワードが違います。');
+    return;
+  }
+
   adminPanel.classList.remove('hidden');
   await fetchAndRenderAdminRankings();
 }
+
 
 async function fetchAndRenderAdminRankings() {
   adminRankingListEl.innerHTML = '';
@@ -861,6 +914,43 @@ function applyDesignSettings() {
 }
 
 // ==========================================
+// ★ 設定ポップアップ（難易度選択）の開閉処理
+// ==========================================
+const settingsModal = document.getElementById('settings-modal');
+const settingsBtn = document.getElementById('settings-btn');
+const closeSettingsBtn = document.getElementById('close-settings-btn');
+const soloDifficultySelect = document.getElementById('solo-difficulty-select');
+const reqExpNumEl = document.getElementById('req-exp-num');
+
+let soloDifficulty = localStorage.getItem('typingSoloDifficulty') || 'classic';
+if (soloDifficultySelect) {
+  soloDifficultySelect.value = soloDifficulty;
+  soloDifficultySelect.addEventListener('change', (e) => {
+    soloDifficulty = e.target.value;
+    localStorage.setItem('typingSoloDifficulty', soloDifficulty);
+  });
+}
+
+if (settingsBtn && settingsModal) {
+  settingsBtn.addEventListener('click', () => {
+    settingsModal.classList.remove('hidden');
+  });
+}
+
+if (closeSettingsBtn && settingsModal) {
+  closeSettingsBtn.addEventListener('click', () => {
+    settingsModal.classList.add('hidden');
+  });
+}
+
+if (settingsModal) {
+  settingsModal.addEventListener('click', (e) => {
+    if (e.target === settingsModal) settingsModal.classList.add('hidden');
+  });
+}
+
+
+// ==========================================
 // ★ ゲーム進行・タイピング処理（経験値 +1ずつ増加＆必要EXP 100固定）
 // ==========================================
 let timeLeft = 60;
@@ -905,11 +995,17 @@ function returnToTitle() {
 function resetLevelSystem() {
   level = 1;
   currentExp = 0;
-  requiredExp = 100;
+  // エクストリーム（extreme または expert）なら必要EXP 200、クラシックなら 100
+  const isExtreme = (soloDifficulty === 'extreme' || soloDifficulty === 'expert');
+  requiredExp = isExtreme ? 200 : 100;
+  if (reqExpNumEl) {
+    reqExpNumEl.textContent = requiredExp;
+  }
   comboCount = 0;
   expMultiplier = 1;
   updateLevelUI();
 }
+
 
 function updateLevelUI() {
   levelNumEl.textContent = level;
@@ -1058,16 +1154,23 @@ i++;
 return chunks;
 }
 function setNextWord() {
-  // クリアした単語数に応じて出題プールを切り替える
   let targetList;
-  if (clearedWordCount < 5) {
-    targetList = wordListsByLevel.easy;
-  } else if (clearedWordCount < 10) {
-    targetList = wordListsByLevel.normal;
-  } else if (clearedWordCount < 15) {
-    targetList = wordListsByLevel.hard;
-  } else {
+  const isExtreme = (soloDifficulty === 'extreme' || soloDifficulty === 'expert');
+
+  if (isExtreme) {
+    // エクストリーム時は最初から一番難しい超上級（expert）のみ出題
     targetList = wordListsByLevel.expert;
+  } else {
+    // クラシック時はクリアした単語数に応じて自動レベルアップ
+    if (clearedWordCount < 5) {
+      targetList = wordListsByLevel.easy;
+    } else if (clearedWordCount < 10) {
+      targetList = wordListsByLevel.normal;
+    } else if (clearedWordCount < 15) {
+      targetList = wordListsByLevel.hard;
+    } else {
+      targetList = wordListsByLevel.expert;
+    }
   }
 
   // 直前と同じ単語が連続しないように除外する
@@ -1076,7 +1179,7 @@ function setNextWord() {
 
   const randomIndex = Math.floor(Math.random() * pool.length);
   currentWord = pool.at(randomIndex);
-  kanaChunks = parseKana(currentWord.kana);
+  kanaChunks = parseKana(currentWord.kana.trim());
   chunkIndex = 0;
   currentInput = '';
   typedRomaji = '';
@@ -1084,6 +1187,7 @@ function setNextWord() {
   clearMissEffect();
   updateWordDisplay();
 }
+
 
 // 現在の問題をスキップする処理（Tabキー・スキップボタン共通）
 function skipCurrentWord() {
@@ -1152,6 +1256,7 @@ function isAnyModalOpen() {
          !titlesModal.classList.contains('hidden') ||
          !profileModal.classList.contains('hidden') ||
          !rankingModal.classList.contains('hidden') ||
+         (settingsModal && !settingsModal.classList.contains('hidden')) ||
          (adminPanel && !adminPanel.classList.contains('hidden'));
 }
 

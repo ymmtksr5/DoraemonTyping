@@ -1000,6 +1000,76 @@ margin: 5px 0;
   box-shadow: 0 0 6px rgba(56, 239, 125, 0.5);
 }
 
+/* --- 特定タグ用グラデーション --- */
+.player-tag.tag-grad-fire {
+  color: #ffffff;
+  background: linear-gradient(90deg, #ff512f, #f09819, #ff512f);
+  background-size: 200% auto;
+  border: 1px solid #ff9966;
+  animation: shineFlow 2s linear infinite;
+  box-shadow: 0 0 6px rgba(255, 81, 47, 0.45);
+}
+
+.player-tag.tag-grad-aqua {
+  color: #ffffff;
+  background: linear-gradient(90deg, #00c6ff, #0072ff, #00c6ff);
+  background-size: 200% auto;
+  border: 1px solid #80d8ff;
+  animation: shineFlow 2.2s linear infinite;
+  box-shadow: 0 0 6px rgba(0, 114, 255, 0.45);
+}
+
+.player-tag.tag-dopamine-rainbow {
+  color: #ffffff;
+  background: linear-gradient(90deg, #ff0055, #ff9900, #ffee00, #00ff66, #00ccff, #aa00ff, #ff0055);
+  background-size: 200% auto;
+  border: 1px solid #eaeaea;
+  animation: shineFlow 0.2s linear infinite;
+  box-shadow: 0 0 6px rgba(241, 241, 241, 0.45);
+}
+
+.player-tag.tag-metu {
+  color: #ffffff;
+  background: linear-gradient(90deg, #f7971e, #ffd200, #ffffff, #ffd200, #f7971e);
+  background-size: 200% auto;
+  border: 1px solid #cc8e1a;
+  animation: shineFlow 0.2s linear infinite;
+  box-shadow: 0 0 6px rgba(181, 111, 0, 0.67);
+}
+
+/* --- その他タグ用単色カラー（薄い背景＋枠線） --- */
+.player-tag.tag-soft-red {
+  color: #c0392b;
+  background-color: rgba(231, 76, 60, 0.14);
+  border: 1px solid rgba(231, 76, 60, 0.45);
+}
+
+.player-tag.tag-soft-green {
+  color: #27ae60;
+  background-color: rgba(46, 204, 113, 0.14);
+  border: 1px solid rgba(46, 204, 113, 0.45);
+}
+
+.player-tag.tag-soft-blue {
+  color: #2980b9;
+  background-color: rgba(52, 152, 219, 0.14);
+  border: 1px solid rgba(52, 152, 219, 0.45);
+}
+
+.player-tag.tag-soft-purple {
+  color: #8e44ad;
+  background-color: rgba(155, 89, 182, 0.14);
+  border: 1px solid rgba(155, 89, 182, 0.45);
+}
+
+.player-tag.tag-soft-orange {
+  color: #d35400;
+  background-color: rgba(230, 126, 34, 0.14);
+  border: 1px solid rgba(230, 126, 34, 0.45);
+}
+
+
+
 /* --- フォント最優先適用 --- */
 body.font-sans, body.font-sans * { font-family: 'Noto Sans JP', sans-serif !important; }
 body.font-rounded, body.font-rounded * { font-family: 'M PLUS Rounded 1c', sans-serif !important; }
