@@ -353,6 +353,14 @@ function getTagClass(tagValue) {
       return ' tag-soft-red';
     case '新入り':
       return ' tag-soft-green';
+    case 'ロブロ民':
+      return ' tag-soft-blue';
+    case 'フォートナイト好き':
+      return ' tag-soft-purple';
+    case '秘密道具マニア':
+      return ' tag-soft-blue';
+    case 'たぬき':
+      return ' tag-soft-blue';
     default:
       return ' tag-soft-red'; // 上記以外のタグにも薄い赤を適用
   }
