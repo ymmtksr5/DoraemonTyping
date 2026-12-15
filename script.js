@@ -393,53 +393,129 @@ function updateProfileUI() {
 }
 
 // ==========================================
-// ★ Supabase ランキング送信＆取得処理
+// ★ Supabase への全データ同期（ハイスコア・称号・スキン・難易度）
 // ==========================================
 async function syncScoreToSupabase() {
-if (!supabaseClient) return;
-const titleObj = getEquippedTitleObj();
-const checkRes = await supabaseClient
-.from('rankings')
-.select('player_id')
-.eq('player_id', playerId);
-if (checkRes.error) {
-    alert('ランキング確認エラー: ' + checkRes.error.message);
+  if (!supabaseClient) return;
+  const titleObj = getEquippedTitleObj();
+
+  const payload = {
+    player_name: playerName,
+    player_tag: playerTag,
+    high_score: highScore,
+    title_name: titleObj.name,
+    title_class: titleObj.rankClass,
+    unlocked_titles: unlockedTitles,
+    equipped_title_id: equippedTitleId,
+    theme: currentTheme,
+    font: currentFont,
+    solo_difficulty: soloDifficulty,
+    updated_at: new Date().toISOString()
+  };
+
+  const checkRes = await supabaseClient
+    .from('rankings')
+    .select('player_id, high_score')
+    .eq('player_id', playerId);
+
+  if (checkRes.error) {
+    console.error('ランキング確認エラー:', checkRes.error.message);
     return;
   }
 
   let saveRes;
-   if (checkRes.data && checkRes.data.length > 0) {
+  if (checkRes.data && checkRes.data.length > 0) {
+    // サーバー側により高いスコアがある場合は高い方を維持
+    const dbHigh = Number(checkRes.data[0].high_score) || 0;
+    payload.high_score = Math.max(highScore, dbHigh);
+    if (payload.high_score > highScore) {
+      highScore = payload.high_score;
+      localStorage.setItem('typingHighScore', highScore);
+      if (highScoreEl) highScoreEl.textContent = highScore.toLocaleString();
+    }
+
     saveRes = await supabaseClient
       .from('rankings')
-      .update({
-        player_name: playerName,
-        player_tag: playerTag,
-        high_score: highScore,
-        title_name: titleObj.name,
-        title_class: titleObj.rankClass,
-        updated_at: new Date().toISOString()
-      })
+      .update(payload)
       .eq('player_id', playerId);
   } else {
     saveRes = await supabaseClient
       .from('rankings')
       .insert({
         player_id: playerId,
-        player_name: playerName,
-        player_tag: playerTag,
-        high_score: highScore,
-        title_name: titleObj.name,
-        title_class: titleObj.rankClass,
-        updated_at: new Date().toISOString()
+        ...payload
       });
   }
 
-
   if (saveRes.error) {
-    alert('ランキング登録エラー: ' + saveRes.error.message);
-    console.error('ランキング保存エラー:', saveRes.error);
+    console.error('データ同期エラー:', saveRes.error.message);
   }
 }
+
+
+// 起動時にSupabaseからプレイヤーの全データを読み込んで反映する
+async function loadPlayerDataFromSupabase() {
+  if (!supabaseClient) return;
+
+  const res = await supabaseClient
+    .from('rankings')
+    .select('*')
+    .eq('player_id', playerId)
+    .maybeSingle();
+
+  if (res.error || !res.data) return;
+
+  const row = res.data;
+
+  if (row.player_name) {
+    playerName = row.player_name;
+    localStorage.setItem('typingPlayerName', playerName);
+  }
+  if (typeof row.player_tag === 'string') {
+    playerTag = row.player_tag;
+    localStorage.setItem('typingPlayerTag', playerTag);
+  }
+  if (Array.isArray(row.special_tags)) {
+    localStorage.setItem('typingSpecialTags', JSON.stringify(row.special_tags));
+  }
+  if (typeof row.high_score === 'number' && row.high_score > highScore) {
+    highScore = row.high_score;
+    localStorage.setItem('typingHighScore', highScore);
+    if (highScoreEl) highScoreEl.textContent = highScore.toLocaleString();
+  }
+  if (Array.isArray(row.unlocked_titles) && row.unlocked_titles.length > 0) {
+    // ローカルとクラウドの獲得済み称号を統合（マージ）
+    unlockedTitles = [...new Set([...unlockedTitles, ...row.unlocked_titles])];
+    localStorage.setItem('typingUnlockedTitles', JSON.stringify(unlockedTitles));
+  }
+  if (row.equipped_title_id && unlockedTitles.includes(row.equipped_title_id)) {
+    equippedTitleId = row.equipped_title_id;
+    localStorage.setItem('typingEquippedTitleId', equippedTitleId);
+  }
+  if (row.theme) {
+    currentTheme = row.theme;
+    localStorage.setItem('typingTheme', currentTheme);
+    if (themeSelect) themeSelect.value = currentTheme;
+  }
+  if (row.font) {
+    currentFont = row.font;
+    localStorage.setItem('typingFont', currentFont);
+    if (fontSelect) fontSelect.value = currentFont;
+  }
+  if (row.solo_difficulty) {
+    soloDifficulty = row.solo_difficulty;
+    localStorage.setItem('typingSoloDifficulty', soloDifficulty);
+    if (soloDifficultySelect) soloDifficultySelect.value = soloDifficulty;
+  }
+
+  applyDesignSettings();
+  updateProfileUI();
+}
+
+// ページ読み込み時に自動同期を実行
+loadPlayerDataFromSupabase();
+
+
 
 async function fetchAndRenderRankings() {
   rankingListEl.innerHTML = '';

@@ -109,6 +109,17 @@ body.theme-purple {
   --untyped-color: #3f179d;
 }
 
+body.theme-Xmas {
+  --bg-color: #507744;
+  --card-bg: #0a4000;
+  --text-color: #ff0000;
+  --title-color: #be1818;
+  --box-bg: #052c00;
+  --accent-color: #5eec48;
+  --accent-hover: #eb1212a5;
+  --untyped-color: #9d1717;
+}
+
 /* --- フォント定義（8種類・確実適用） --- */
 body.font-sans, body.font-sans button, body.font-sans input, body.font-sans select { font-family: 'Noto Sans JP', sans-serif !important; }
 body.font-rounded, body.font-rounded button, body.font-rounded input, body.font-rounded select { font-family: 'M PLUS Rounded 1c', sans-serif !important; }
